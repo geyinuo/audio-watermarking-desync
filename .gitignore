@@ -1,0 +1,16 @@
+# 论文 PDF（IEEE 版权，不入库）
+*.pdf
+
+# 数据与输出
+data/
+results/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 系统
+.DS_Store
+Thumbs.db
