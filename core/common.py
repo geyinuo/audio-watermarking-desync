@@ -21,15 +21,18 @@ def round_half_up(x):
 def band_indices(frame_len, f_lo, f_hi, fs):
     """把 [f_lo, f_hi] Hz 换算成 DCT 系数下标，返回 [start, end) 左闭右开。
 
-    按论文记录的换算：γ_j = ⌊N·f_j / fs⌋。
+    按 scipy DCT-II（type=2）的频率映射：第 k 个系数对应 k·fs/(2N) Hz，
+    所以频率 f 对应的下标是 ⌊2N·f/fs⌋（注意分子里的 2）。
 
-    ⚠️ 待核实（Phase 2）：scipy 的 DCT-II 里第 j 个系数实际对应频率 j·fs/(2N)，
-    严格换算应是 j = 2N·f/fs，和论文的 N·f/fs 差 2 倍。
-    先照论文写；Phase 1 的 round-trip 不受影响（只要两端用同一套下标就是 BER=0），
-    但 Phase 2 复现论文 BER 数值时要回头核这一处。
+    ⚠️ 论文 Eq.(14) 写的是 ⌊N·f/fs⌋，少了个 2——这是论文自己的矛盾：
+    它的 Eq.(1) DCT 定义就是标准 DCT-II（j·fs/(2N)），Eq.(14) 却用了 DFT 式
+    的 N·f/fs。已实测确认：440Hz 正弦的 DCT 峰值 k=27，按 2N 换算是 432Hz、
+    按 N 换算是 864Hz（后者错一倍）；且旧版代码的水印能量 242 倍集中在
+    [f3/2,f4/2] 而非论文声称的 [f3,f4]。故此处用 2N，把水印嵌进论文**意图**
+    的中频段。详见根目录《复现疑点与待核实.md》疑点 2。
     """
-    start = int(np.floor(frame_len * f_lo / fs))
-    end = int(np.floor(frame_len * f_hi / fs))
+    start = int(np.floor(2 * frame_len * f_lo / fs))
+    end = int(np.floor(2 * frame_len * f_hi / fs))
     return start, end
 
 
