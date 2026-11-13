@@ -27,6 +27,29 @@ def apply_attack(audio, name, **kw):
         if not np.isfinite(fs) or not np.isfinite(cutoff) or not 0 < cutoff < fs/2:
             raise ValueError("cutoff must lie between 0 and Nyquist")
         result = sosfiltfilt(butter(order, cutoff, fs=fs, output="sos"), x)
+    elif name in ("PSM", "TSM"):
+        import librosa
+        factor = float(kw.pop("factor", 1.0))
+        if not np.isfinite(factor) or not 0.5 <= factor <= 2:
+            raise ValueError("factor must lie in [0.5, 2]")
+        if name == "PSM":
+            fs = kw.pop("fs", 44100)
+            if not isinstance(fs, int) or fs <= 0:
+                raise ValueError("fs must be a positive integer")
+            result = librosa.effects.pitch_shift(x, sr=fs, n_steps=12*np.log2(factor))
+        else:
+            # factor is playback speed: >1 means shorter duration, unchanged pitch.
+            result = librosa.effects.time_stretch(x, rate=factor)
+    elif name == "SCALE_RESAMPLE":
+        from scipy.signal import resample
+        factor = float(kw.pop("factor", 1.0))
+        if not np.isfinite(factor) or factor <= 0:
+            raise ValueError("factor must be positive and finite")
+        length = round(len(x)/factor)
+        if length < 1:
+            raise ValueError("factor leaves no output samples")
+        # Changes duration and pitch together. This is not duration-preserving PSM.
+        result = resample(x, length)
     elif name == "MF":
         from scipy.signal import medfilt
         window = kw.pop("window", 3)

@@ -75,6 +75,32 @@ class ToolingTests(unittest.TestCase):
         y = apply_attack(x, "CRP", fraction=0.1, position=0.5)
         np.testing.assert_array_equal(y, np.concatenate((x[:45], x[55:])))
 
+    def test_scaling_changes_duration_and_pitch(self):
+        fs = 44100
+        x = np.sin(2*np.pi*1000*np.arange(fs)/fs)
+        for factor in (0.8, 1.2):
+            y = apply_attack(x, "SCALE_RESAMPLE", factor=factor)
+            self.assertEqual(len(y), round(len(x)/factor))
+            frequencies = np.fft.rfftfreq(len(y), 1/fs)
+            peak = frequencies[np.argmax(np.abs(np.fft.rfft(y)))]
+            self.assertAlmostEqual(peak, 1000*factor, delta=2)
+        with self.assertRaises(ValueError):
+            apply_attack(x, "SCALE_RESAMPLE", factor=0)
+
+    def test_real_pitch_and_time_attacks(self):
+        fs = 44100
+        x = 0.2*np.sin(2*np.pi*1000*np.arange(fs)/fs)
+        for factor in (0.8, 1.2):
+            for attack in ("PSM", "TSM"):
+                with self.subTest(attack=attack, factor=factor):
+                    y = apply_attack(x, attack, factor=factor)
+                    self.assertEqual(len(y), len(x) if attack == "PSM" else round(len(x)/factor))
+                    segment = y[4096:-4096]
+                    frequency = np.fft.rfftfreq(len(segment), 1/fs)
+                    peak = frequency[np.argmax(np.abs(np.fft.rfft(segment)))]
+                    self.assertAlmostEqual(peak, 1000*factor if attack == "PSM" else 1000, delta=5)
+                    self.assertTrue(np.all(np.isfinite(y)))
+
     def test_validation(self):
         with self.assertRaises(TypeError):
             apply_attack([1], "AM", typo=1)

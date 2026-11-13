@@ -1,5 +1,9 @@
 """可重复的最小实验；合成信号仅用于流程验证，不代表论文复现结果。"""
 import argparse
+import hashlib
+import importlib.metadata
+import platform
+import subprocess
 import csv
 import json
 import time
@@ -44,6 +48,10 @@ def run(args):
         host = rng.standard_normal(round(args.seconds * params["fs"]))
         host = 0.8 * host / np.max(np.abs(host))
         source, source_type = "synthetic_white_noise", "smoke_test_only"
+    if args.k is not None:
+        params["k"] = args.k
+    if args.bps is not None:
+        params["n_bits"] = max(1, round(len(host)/params["fs"]*args.bps))
     bits = rng.integers(0, 2, params["n_bits"])
     marked = embed(host, bits, params)
     embedding_snr = snr(host, marked)
@@ -51,6 +59,12 @@ def run(args):
              ("AWGN", {"snr_db": 15, "seed": args.seed}),
              ("AWGN", {"snr_db": 20, "seed": args.seed}),
              ("LPF", {"fs": params["fs"], "cutoff": 8000})]
+    if args.desync:
+        cases += [(name, dict(factor=factor, **({"fs": params["fs"]} if name == "PSM" else {})))
+                  for name in ("PSM", "TSM") for factor in (0.8, 0.9, 1.1, 1.2)]
+    if args.scaling:
+        cases += [("SCALE_RESAMPLE", {"factor": factor})
+                  for factor in (0.8, 0.9, 1.0, 1.1, 1.2)]
     if args.extended:
         cases += [("MF", {"window": 3}), ("RS", {"fs": params["fs"], "target_fs": 22050}),
                   ("RQ", {"bits": 8}), ("CRP", {"fraction": 0.01, "position": 0.5})]
@@ -76,6 +90,27 @@ def run(args):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    try:
+        revision = subprocess.run(
+            ["git", "-c", f"safe.directory={Path(__file__).resolve().parents[1].as_posix()}",
+             "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1],
+            capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = "unknown"
+    versions = {}
+    for package in ("numpy", "scipy", "imageio-ffmpeg", "librosa"):
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            versions[package] = None
+    manifest = dict(source=source, source_type=source_type, seed=args.seed, params=params,
+                    host_sha256=hashlib.sha256(host.astype("<f8").tobytes()).hexdigest(),
+                    bits_sha256=hashlib.sha256(bits.astype("u1").tobytes()).hexdigest(),
+                    git_revision=revision, python=platform.python_version(), dependencies=versions,
+                    note="Revision identifies HEAD; uncommitted changes may exist.",
+                    cases=cases)
+    output.with_suffix(".manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Embedding SNR: {embedding_snr:.3f} dB; CSV: {output}")
     if any(r["ber"] != 0 for r in rows if r["attack"] == "NONE"):
         raise RuntimeError("no-attack round trip failed; CSV retained for diagnosis")
@@ -87,13 +122,20 @@ def main():
     parser.add_argument("--seconds", type=float, default=2)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--n-bits", type=int, default=PARAMS["n_bits"])
+    capacity = parser.add_mutually_exclusive_group()
+    capacity.add_argument("--n-bits", type=int, default=PARAMS["n_bits"])
+    capacity.add_argument("--bps", type=float, help="bits per second of actual input duration")
+    parser.add_argument("--k", type=float, help="per-run strength override; config.py is unchanged")
     parser.add_argument("--mp3", action="store_true")
+    parser.add_argument("--desync", action="store_true", help="librosa PSM and TSM sweeps")
+    parser.add_argument("--scaling", action="store_true", help="ideal resampling sweep; not real PSM")
     parser.add_argument("--extended", action="store_true", help="also test MF, RS, RQ, CRP")
     parser.add_argument("--output", default="results/smoke.csv")
     args = parser.parse_args()
     if not np.isfinite(args.seconds) or args.seconds <= 0 or args.n_bits <= 0:
         parser.error("seconds and n-bits must be positive")
+    if any(v is not None and (not np.isfinite(v) or v <= 0) for v in (args.k, args.bps)):
+        parser.error("k and bps must be positive finite values")
     if args.repeats < 1:
         parser.error("repeats must be positive")
     initial_seed, output = args.seed, Path(args.output)
