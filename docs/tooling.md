@@ -103,3 +103,11 @@ PSM 使用 librosa.effects.pitch_shift 保持长度；TSM 使用 time_stretch，
 
 `--bps` 根据实际输入秒数计算比特数（四舍五入，最少 1 bit），与 `--n-bits` 互斥。
 `--k` 仅覆盖本次传入 A 接口的参数副本，不修改共享 config.py。实际比特数与 k 写入 CSV 和实验清单。
+
+## 错误率对比图
+
+先汇总：`python -m experiments.summarize results/scaling_seed42.csv results/scaling_seed43.csv results/scaling_seed44.csv --output results/scaling_summary.csv`。
+再绘图：`python -m experiments.plot_results results/scaling_summary.csv --output results/scaling_comparison.png`。
+同一张图只接受同一来源和算法配置，防止混合不同实验；每个攻击必须同时有固定/搜索结果。
+纵轴将 BER 比例转换为百分数，误差线为样本标准差，单次测试不绘制误差线。
+合成测试图自动标注 smoke test，不命名为论文图表。正式数据仍需核对实验条件。
