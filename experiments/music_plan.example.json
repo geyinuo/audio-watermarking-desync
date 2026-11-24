@@ -1,0 +1,7 @@
+{
+  "sources": ["../data/shared_10s.wav"],
+  "strengths": [0.13, 0.23],
+  "bps": [20, 30, 50],
+  "seeds": [42, 43, 44],
+  "attacks": ["desync", "extended", "mp3"]
+}

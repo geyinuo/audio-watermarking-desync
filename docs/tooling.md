@@ -111,3 +111,28 @@ PSM 使用 librosa.effects.pitch_shift 保持长度；TSM 使用 time_stretch，
 同一张图只接受同一来源和算法配置，防止混合不同实验；每个攻击必须同时有固定/搜索结果。
 纵轴将 BER 比例转换为百分数，误差线为样本标准差，单次测试不绘制误差线。
 合成测试图自动标注 smoke test，不命名为论文图表。正式数据仍需核对实验条件。
+
+## 正式音乐批量实验入口
+
+准备 44.1kHz WAV 后，复制并调整 experiments/music_plan.example.json。sources 路径相对计划文件，列出强度、每秒比特数、种子和攻击套件。
+预览：`python -m experiments.batch experiments/music_plan.example.json --output-dir results/music_batch_01 --dry-run`。
+执行时去掉 `--dry-run`。输出目录必须不存在，防止覆盖旧实验。
+默认示例共 18 个试验；这是参数扫描示例，不代表已经完整匹配论文所有图的设置。
+每个试验保存 CSV、清单与日志，batch.json 记录状态；单个失败仍继续其余试验，最终以非零状态报告失败。
+运行前必须先确认共享音乐与队友一致。当前仓库尚未提供该音乐，不能把示例计划视为正式实验结果。
+
+## 准备共享音乐
+
+`python -m experiments.prepare_audio 原始音乐.wav data/shared_10s.wav --start 20 --seconds 10`
+
+从指定起点截取音乐、双声道取平均、重采样为 44.1kHz、写为单声道 PCM16。支持 soundfile 可解码的输入格式。
+不自动调整音量；可能削波时明确报错。素材不足指定时长、目标已存在时拒绝执行。
+旁边生成 .source.json，记录来源、采样率、截取位置与文件哈希。音频和清单放 data/，按约定不上传 Git。
+请与队友共享同一输出文件及清单；正式音乐应由双方确认，合成声音不替代正式数据集。
+
+## 批次结果一键整理
+
+`python -m experiments.analyze_batch results/music_grid_20261124/run`
+
+校验批次已全部成功后，按素材、k和bps分组，生成逐攻击汇总CSV、对比图及总览overview.csv。
+analysis目录必须不存在，防止覆盖旧分析。运行成功不代表所有攻击性能达标。
