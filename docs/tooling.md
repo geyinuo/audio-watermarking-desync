@@ -136,3 +136,10 @@ PSM 使用 librosa.effects.pitch_shift 保持长度；TSM 使用 time_stretch，
 
 校验批次已全部成功后，按素材、k和bps分组，生成逐攻击汇总CSV、对比图及总览overview.csv。
 analysis目录必须不存在，防止覆盖旧分析。运行成功不代表所有攻击性能达标。
+
+## 论文诊断指标（等待A的数据接口）
+
+`metrics.correlation(reference, received)` 计算两组等长逐帧特征的 Pearson 相关系数，返回 -1 到 1；常量向量或少于两项时明确报错，不把未定义值伪造为0或1。
+`metrics.scaling_error(true_factor, estimated_factor)` 计算缩放系数绝对误差。
+这两项只计算传入数据，不实现或复制A的算法。Fig.4正式公式仍需对照论文具体相关性定义，不能把所有相似性指标视为等价。
+接入需A返回嵌入后逐帧中频奇异值、攻击后固定/搜索逐帧特征及搜索估计L。当前BER实验仍可用原接口运行。

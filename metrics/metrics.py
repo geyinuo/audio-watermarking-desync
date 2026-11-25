@@ -27,3 +27,24 @@ def snr(host, watermarked):
     if signal == 0:
         return float("-inf")
     return float(10 * np.log10(signal / noise))
+
+
+def correlation(reference, received):
+    """Pearson correlation of per-frame features; constant vectors are undefined."""
+    a, b = _pair(reference, received)
+    if a.size < 2:
+        raise ValueError("correlation requires at least two samples")
+    a, b = a.astype(np.float64), b.astype(np.float64)
+    a, b = a-a.mean(), b-b.mean()
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na == 0 or nb == 0:
+        raise ValueError("correlation is undefined for constant features")
+    return float(np.clip(np.dot(a/na, b/nb), -1, 1))
+
+
+def scaling_error(true_factor, estimated_factor):
+    """Absolute scaling-factor error, matching the Rb definition."""
+    values = np.asarray([true_factor, estimated_factor], dtype=np.float64)
+    if values.shape != (2,) or not np.all(np.isfinite(values)) or np.any(values <= 0):
+        raise ValueError("scaling factors must be positive finite scalars")
+    return float(abs(values[0]-values[1]))
