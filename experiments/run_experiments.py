@@ -55,10 +55,25 @@ def run(args):
     bits = rng.integers(0, 2, params["n_bits"])
     marked = embed(host, bits, params)
     embedding_snr = snr(host, marked)
+    if args.export_audio:
+        export = Path(args.output).with_suffix("")
+        export.mkdir(parents=True, exist_ok=False)
+        # Float WAV preserves the actual waveform; no hidden clipping or normalization.
+        wavfile.write(export/"host.wav", params["fs"], host.astype(np.float32))
+        wavfile.write(export/"watermarked.wav", params["fs"], marked.astype(np.float32))
+        np.savez(export/"exact_arrays.npz", host=host, watermarked=marked, bits=bits, fs=params["fs"])
+        peaks = dict(host_peak=float(np.max(np.abs(host))),
+                     watermarked_peak=float(np.max(np.abs(marked))),
+                     samples_outside_pcm_range=int(np.count_nonzero((marked < -1) | (marked >= 1))),
+                     note="Float WAV; no normalization. PEAQ backend must validate its format requirements.")
+        (export/"quality_input.json").write_text(json.dumps(peaks, indent=2), encoding="utf-8")
     cases = [("NONE", {}), ("AM", {"gain": 0.8}), ("AM", {"gain": 1.2}),
              ("AWGN", {"snr_db": 15, "seed": args.seed}),
              ("AWGN", {"snr_db": 20, "seed": args.seed}),
              ("LPF", {"fs": params["fs"], "cutoff": 8000})]
+    if args.table3:
+        cases += [("JIT", {"interval": 100, "seed": args.seed}),
+                  ("CRP", {"fraction": 0.1, "random_position": True, "seed": args.seed})]
     if args.desync:
         cases += [(name, dict(factor=factor, **({"fs": params["fs"]} if name == "PSM" else {})))
                   for name in ("PSM", "TSM") for factor in (0.8, 0.9, 1.1, 1.2)]
@@ -126,7 +141,9 @@ def main():
     capacity.add_argument("--n-bits", type=int, default=PARAMS["n_bits"])
     capacity.add_argument("--bps", type=float, help="bits per second of actual input duration")
     parser.add_argument("--k", type=float, help="per-run strength override; config.py is unchanged")
+    parser.add_argument("--export-audio", action="store_true", help="export original/marked audio for listening and external quality evaluation")
     parser.add_argument("--mp3", action="store_true")
+    parser.add_argument("--table3", action="store_true", help="JIT 1/100 and random contiguous 10% crop")
     parser.add_argument("--desync", action="store_true", help="librosa PSM and TSM sweeps")
     parser.add_argument("--scaling", action="store_true", help="ideal resampling sweep; not real PSM")
     parser.add_argument("--extended", action="store_true", help="also test MF, RS, RQ, CRP")

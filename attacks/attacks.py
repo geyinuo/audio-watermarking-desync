@@ -73,15 +73,29 @@ def apply_attack(audio, name, **kw):
         # Signed PCM quantization, including saturation at the representable limits.
         scale = 2**(bits-1)
         result = np.clip(np.rint(x*scale), -scale, scale-1)/scale
+    elif name == "JIT":
+        interval = kw.pop("interval", 100)
+        seed = kw.pop("seed", None)
+        if type(interval) is not int or interval < 2:
+            raise ValueError("interval must be an integer >=2")
+        count = len(x)//interval
+        rng = np.random.default_rng(seed)
+        indices = np.arange(count)*interval + rng.integers(0, interval, count)
+        keep = np.ones(len(x), dtype=bool)
+        keep[indices] = False
+        result = x[keep]
     elif name == "CRP":
         fraction = float(kw.pop("fraction", 0.01))
+        random_position = kw.pop("random_position", False)
+        seed = kw.pop("seed", None)
         position = float(kw.pop("position", 0.5))
         if not 0 < fraction < 1 or not 0 <= position <= 1:
             raise ValueError("fraction must be in (0,1), position in [0,1]")
         count = max(1, round(len(x)*fraction))
         if count >= len(x):
             raise ValueError("cropping must leave at least one sample")
-        start = round((len(x)-count)*position)
+        start = (int(np.random.default_rng(seed).integers(0, len(x)-count+1))
+                 if random_position else round((len(x)-count)*position))
         result = np.concatenate((x[:start], x[start+count:]))
     elif name == "MP3":
         import shutil

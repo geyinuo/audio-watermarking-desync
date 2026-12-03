@@ -143,3 +143,64 @@ analysis目录必须不存在，防止覆盖旧分析。运行成功不代表所
 `metrics.scaling_error(true_factor, estimated_factor)` 计算缩放系数绝对误差。
 这两项只计算传入数据，不实现或复制A的算法。Fig.4正式公式仍需对照论文具体相关性定义，不能把所有相似性指标视为等价。
 接入需A返回嵌入后逐帧中频奇异值、攻击后固定/搜索逐帧特征及搜索估计L。当前BER实验仍可用原接口运行。
+
+## 接收A导出的诊断数据
+
+`python -m experiments.evaluate_diagnostics results/features.npz --output results/diagnostic_metrics.json`
+
+NPZ包含 reference_features/fixed_features/searched_features（三组对齐的逐帧一维特征）、true_factor/estimated_factor（标量）。
+数据由A的核心实现导出，B不复制内部频段计算。使用 allow_pickle=False；缺字段、无效相关系数、目标已存在均明确报错。
+Pearson定义仍需与论文具体公式确认；接口测试的构造数据仅验证计算，不作为论文实验结果。
+
+## 试听与外部质量评价输入
+
+单次命令加 `--export-audio`，在CSV同名目录导出host.wav、watermarked.wav、exact_arrays.npz和quality_input.json。
+WAV为float32，不自动削波/归一化；精确float64数组保存在NPZ，峰值和超出PCM范围的数量明确记录。
+外部PEAQ对采样率、位深等的要求必须由真实后端确认。此功能不产生ODG，也不伪造质量得分。
+导出目录已存在会报错，建议使用新输出文件名。
+
+## PQevalAudio同源工具初次运行（2026-11-25）
+
+本地依赖：McGill PQevalAudio-v1r0，MATLAB R2024b。工具本体在仓库外，不入Git。
+兼容层 experiments/matlab_compat/wavread.m 只适配size查询和片段读取；工具副本中PQ函数调用按实际文件名统一大小写。
+原始与水印精确波形都用同一resample_poly(160,147)转48kHz，float32 WAV不削波/不归一化，再交给工具。
+样本：Kaleidoscope 20–30秒，k=0.23、30bps、seed42。
+原声与自身：ODG=+0.214；原声与水印音频：ODG=-0.268（原始输出，均未截断）。
+自比较结果不是严格0，说明不能把近似输出当作理想标尺；此处只证明同源工具已跑通及得到单样本初步结果。
+日志：results/peaq_final.log。后续需增加已知失真对照、记录工具补丁与输入校验后批量接入，不能直接宣称ODG模块全部完成。
+
+## 可重复的ODG评价命令
+
+`python -m experiments.evaluate_quality results/quality_inputs_20261125/exact_arrays.npz --tool-dir 外部PQevalAudio目录 --matlab D:/MATLAB/bin/matlab.exe --output-dir results/新的质量评价目录 --control`
+
+输入仅接受本项目44.1kHz实验导出的精确数组；工具固定将参考和水印音频同样转48kHz float WAV，不调整音量。
+输出包含MATLAB脚本、完整日志、WAV与原始ODG JSON；新目录禁止覆盖，失败不伪造得分，最长运行600秒。
+control增加固定种子0dB AWGN作为明显失真对照，用于检查排序，不能代替标准一致性测试。
+外部工具必须单独安装：McGill PQevalAudio-v1r0，兼容路径加入本项目wavread.m；旧工具中PQ开头的函数调用统一为对应.m文件名大小写，保留其他计算。
+工具源码不进本仓库。首次运行前应记录原包来源与本地修复；结果记录工具文件校验值。
+
+## 从现有参数批次补充ODG
+
+`python -m experiments.quality_batch results/music_grid_20261124/run/batch.json --seed 42 --tool-dir 外部PQevalAudio目录 --matlab D:/MATLAB/bin/matlab.exe --output-dir results/新的质量批次目录`
+
+每个参数组只选指定种子，从原CSV读取实际算法参数，调用既有embed接口重建水印音频。
+重建SNR必须与原记录一致，否则停止，避免把不同代码/素材的质量结果接到旧实验上。
+这是数值一致性检查而非波形完全一致证明；更严格复跑应使用原始精确数组与源码版本。
+逐组保存数组、MATLAB日志、工具文件哈希、原始ODG，以及quality_summary.csv。
+每组均保留自比较得分。此批质量结果为单种子，不能称多种子ODG均值。
+
+## JIT及论文表III参数补齐（2026-12-03）
+
+已目视核对论文第13页表III：JIT=1/100，CRP=10%，30/40bps。
+本实现JIT每完整100样本块随机删除1样本，尾部不足100保持；随机种子可复现。
+论文表中比例明确，具体删/插操作和裁剪布局仍不明确，本文采用明确的操作约定，不能宣称与作者工具逐样本等价。
+CRP随机起点连续删除10%，不补零；与旧extended套件的中间删除1%并存，结果分别标注。
+命令加 `--table3 --desync`，批量计划attacks可加table3。
+
+## 从原始包复现PEAQ兼容副本
+
+下载McGill PQevalAudio-v1r0后解压，定位含PQevalAudio.m的目录。
+`python -m experiments.prepare_peaq 原始工具目录 新的兼容副本目录`
+仅在新副本统一PQ函数调用与文件名的大小写，保存compatibility_changes.json，不修改原件。
+质量评价命令的--tool-dir指向新副本；本项目运行时另加入matlab_compat/wavread.m。
+未在本仓库分发第三方工具、MATLAB或音频。既有旧精确数组未含fs字段，按已记录44.1kHz处理；新导出显式写入fs并校验。

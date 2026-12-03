@@ -18,7 +18,7 @@ def build_jobs(plan, base, output):
     if any(type(v) is not int or v < 0 for v in seeds):
         raise ValueError("seeds must be nonnegative integers")
     flags = plan.get("attacks", [])
-    if any(flag not in ("mp3", "desync", "scaling", "extended") for flag in flags):
+    if any(flag not in ("mp3", "desync", "scaling", "extended", "table3") for flag in flags):
         raise ValueError("unknown attack suite")
     paths = [(base/entry).resolve() for entry in sources]
     for path in paths:
