@@ -24,12 +24,8 @@ def band_indices(frame_len, f_lo, f_hi, fs):
     按 scipy DCT-II（type=2）的频率映射：第 k 个系数对应 k·fs/(2N) Hz，
     所以频率 f 对应的下标是 ⌊2N·f/fs⌋（注意分子里的 2）。
 
-    ⚠️ 论文 Eq.(14) 写的是 ⌊N·f/fs⌋，少了个 2——这是论文自己的矛盾：
-    它的 Eq.(1) DCT 定义就是标准 DCT-II（j·fs/(2N)），Eq.(14) 却用了 DFT 式
-    的 N·f/fs。已实测确认：440Hz 正弦的 DCT 峰值 k=27，按 2N 换算是 432Hz、
-    按 N 换算是 864Hz（后者错一倍）；且旧版代码的水印能量 242 倍集中在
-    [f3/2,f4/2] 而非论文声称的 [f3,f4]。故此处用 2N，把水印嵌进论文**意图**
-    的中频段。详见根目录《复现疑点与待核实.md》疑点 2。
+    论文式 (14) 使用 N·f/fs。当前默认按物理频率使用 2N·f/fs，
+    作者实际使用的下标尚未确认。两种选择的对照见 docs/paper_choices_20261215.md。
     """
     start = int(np.floor(2 * frame_len * f_lo / fs))
     end = int(np.floor(2 * frame_len * f_hi / fs))
@@ -45,6 +41,11 @@ def frame_audio(audio, n_frames):
     注意是"按帧数切"而不是"按固定帧长切"：解码端用同一个 n_frames 重新切，
     这样即使音频被时间拉伸、长度变了，也能对回相同的帧数（应对去同步攻击的关键）。
     """
+    audio = np.asarray(audio, dtype=np.float64)
+    if audio.ndim != 1 or audio.size == 0 or not np.all(np.isfinite(audio)):
+        raise ValueError("audio must be a nonempty finite mono array")
+    if isinstance(n_frames, (bool, np.bool_)) or not isinstance(n_frames, (int, np.integer)) or not 1 <= n_frames <= len(audio):
+        raise ValueError("n_bits must be an integer between 1 and audio length")
     frame_len = len(audio) // n_frames
     usable = frame_len * n_frames
     return audio[:usable].reshape(n_frames, frame_len), frame_len
@@ -67,11 +68,8 @@ def compute_gamma(frames_dct, params, f_lo=None, f_hi=None):
     f_lo / f_hi 默认取 params 的 [f1, f2]；残差搜索找到缩放因子 L 后，
     解码端要用 [L·f1, L·f2] 重算 Γ，此时把缩放后的频率传进来即可。
 
-    ⚠️ 复现时踩的坑（重要）：论文 Eq.16 原文写作 Γ = Σ_{i=1}^{L} k·Υα_i（求和），
-    但"求和"配合 k=0.23 会让 Γ 比中频段奇异值 Υβ 大 1~2 个数量级，
-    嵌入把中频段放大十几倍、SNR 掉到 ~1.5dB（灾难性失真）。
-    取"平均"后 Γ/Υβ ≈ 0.2~0.4，SNR 才 >20dB，与论文报告的不可感知一致。
-    结论：Eq.16 应有 1/L 归一化（很可能 PDF 提取丢失）。此处用平均，Phase 2 对照官方原文复核。
+    论文式 (16) 印为求和。本实现使用均值，属于复现假设。
+    求和与均值的幅度和音质对照见 docs/implementation_audit_20261214.md。
     """
     k = params["k"]
     f_lo = params["f1"] if f_lo is None else f_lo
@@ -93,3 +91,45 @@ def nearest_mark(u, gamma, bit):
     k = int(round_half_up((u - offset) / gamma))
     k = max(0, k)  # 保证标记为正
     return k * gamma + offset
+
+
+def embedding_mark(u, gamma, bit, mode="nearest"):
+    """Quantizer audit; rounded_positive is an explicit interpretation, not verified author code."""
+    if mode == "nearest":
+        return nearest_mark(u, gamma, bit)
+    if mode != "rounded_positive":
+        raise ValueError("unknown embedding quantizer")
+    if not np.isfinite(u) or u < 0 or not np.isfinite(gamma) or gamma <= 0 or bit not in (0,1):
+        raise ValueError("invalid quantizer inputs")
+    base = int(round_half_up(u/gamma))
+    offset = gamma/4 if bit == 1 else -gamma/4
+    if base == 0:
+        # Eq.18 literal bit1 branch: 5Gamma/4. For bit0 the literal -Gamma/4
+        # violates nonnegative singular values; use next positive bit0 mark.
+        return 5*gamma/4 if bit == 1 else 3*gamma/4
+    return base*gamma+offset
+
+
+def validate_parameters(params, frame_len, use_search=False):
+    """Reject invalid or unresolvable frequency bands before signal processing."""
+    fs, k = params["fs"], params["k"]
+    if not np.isfinite(fs) or fs <= 0 or not np.isfinite(k) or k <= 0:
+        raise ValueError("fs and k must be positive finite scalars")
+    frequencies = [params[key] for key in ("f1","f2","f3","f4")]
+    if not np.all(np.isfinite(frequencies)) or not 0 <= frequencies[0] < frequencies[1] < frequencies[2] < frequencies[3] < fs/2:
+        raise ValueError("frequency bands must be ordered, nonoverlapping and below Nyquist")
+    for low, high in ((frequencies[0],frequencies[1]),(frequencies[2],frequencies[3])):
+        begin,end=band_indices(frame_len,low,high,fs)
+        if end <= begin:
+            raise ValueError("frame too short to resolve watermark bands")
+    if use_search:
+        lo,hi,step=params["L1"],params["L2"],params["search_step"]
+        if not np.all(np.isfinite([lo,hi,step])) or not 0 < lo <= hi or step <= 0:
+            raise ValueError("invalid scaling search interval or step")
+        if hi*frequencies[3] >= fs/2:
+            raise ValueError("search bands exceed Nyquist")
+
+
+def require_gamma(gamma):
+    if not np.isfinite(gamma) or gamma <= np.finfo(np.float64).eps:
+        raise ValueError("low-frequency energy is insufficient for watermarking")

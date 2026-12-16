@@ -1,0 +1,38 @@
+{
+  "brahms": {
+    "source": "Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_(string_orchestra).hq.ogg",
+    "fs": 44100,
+    "gain": 1.3140975129338777,
+    "sha256": "9e75fbbdd8f929c8ba59e46e0c6d4282b501703933d8a10124b3f94e1cde19c7"
+  },
+  "choice": {
+    "source": "admiralbob77_-_Choice_-_Drum-bass.hq.ogg",
+    "fs": 44100,
+    "gain": 2.290878336803049,
+    "sha256": "efdd8e1115e794b3b8f5814e8bfee44a584d55a72ae2a4a77db223cd1a250ac2"
+  },
+  "fishin": {
+    "source": "Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg",
+    "fs": 44100,
+    "gain": 0.971755782531681,
+    "sha256": "3edc83c915e43124440781e9e98208e94e0070d27f7a0ad74026b709a7cc51b8"
+  },
+  "nutcracker": {
+    "source": "Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of_the_Sugar_Plum_Fairy.hq.ogg",
+    "fs": 44100,
+    "gain": 4.095040849654508,
+    "sha256": "0e86981d1e960d20bd2a89378fee6616c9411a8e79df10416627db400c4550d3"
+  },
+  "pistachio": {
+    "source": "442789__lena-orsa__happy-music-pistachio-ice-cream-ragtime.hq.ogg",
+    "fs": 44100,
+    "gain": 1.4479043409008348,
+    "sha256": "9795bc762c662edd2b582d03371c0f1c4d9948d44c82196b3f178be79d3949be"
+  },
+  "vibeace": {
+    "source": "Kevin_MacLeod_-_Vibe_Ace.hq.ogg",
+    "fs": 44100,
+    "gain": 1.231103999412964,
+    "sha256": "ba97ed5a7419e54eeb840c8716f61db5a0916e36063846709bb89662f65984a8"
+  }
+}

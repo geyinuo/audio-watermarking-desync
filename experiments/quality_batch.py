@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 from core.embed import embed
+from core.crypto import encrypt
 from experiments.run_experiments import load_wav
 from experiments.evaluate_quality import evaluate
 from metrics import snr
@@ -35,7 +36,8 @@ def main():
             raise ValueError("quality backend input requires 44100Hz")
         rng=np.random.default_rng(args.seed)
         bits=rng.integers(0,2,params["n_bits"])
-        marked=embed(host,bits,params)
+        embedded_bits=encrypt(bits) if params.get("watermark_encryption") else bits
+        marked=embed(host,embedded_bits,params)
         measured_snr=snr(host,marked)
         if not np.isclose(measured_snr,float(original[0]["embedding_snr_db"]),rtol=0,atol=1e-8):
             raise ValueError("recreated input differs from original trial; check source/core changes")

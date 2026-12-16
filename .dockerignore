@@ -1,0 +1,13 @@
+*
+!config.py
+!requirements-tooling.txt
+!requirements-web.txt
+!webapp/
+!webapp/*.py
+!attacks/
+!attacks/*.py
+!core/
+!core/*.py
+!metrics/
+!metrics/*.py
+**/__pycache__/

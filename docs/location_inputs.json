@@ -1,0 +1,14 @@
+{
+  "sweetwaltz": {
+    "source": "147793__setuniman__sweet-waltz-0i-22mi.hq.ogg",
+    "fs": 44100,
+    "gain": 2.1242334876311793,
+    "sha256": "e36b039d91ae8466e169631ba8bbc5d220a9b1457b1867336b1b65a75b81e596"
+  },
+  "drese": {
+    "source": "drese-midi.hq.ogg",
+    "fs": 44100,
+    "gain": 5.826509334685735,
+    "sha256": "7607a56c4cf8477eafe609b4fa93a28fe0e2d7202904c07704608e0616927f3b"
+  }
+}

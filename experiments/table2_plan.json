@@ -1,0 +1,7 @@
+{
+  "sources": ["../data/shared_kaleidoscope_10s.wav", "../data/shared_kaleidoscope_30s.wav"],
+  "strengths": [0.23],
+  "bps": [30, 40],
+  "seeds": [42, 43, 44],
+  "attacks": ["table2", "encrypt"]
+}

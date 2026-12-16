@@ -16,6 +16,7 @@ from metrics import ber, snr
 from config import PARAMS
 from core.embed import embed
 from core.extract import extract
+from core.crypto import encrypt, decrypt
 
 
 def load_wav(path, fs):
@@ -38,8 +39,38 @@ def load_wav(path, fs):
     return audio
 
 
+def attack_cases(args, params):
+    table2 = getattr(args, "table2", False)
+    cases = [("NONE", {}), ("AM", {"gain": 0.8}), ("AM", {"gain": 1.2}),
+             ("AWGN", {"snr_db": 15, "seed": args.seed}),
+             ("AWGN", {"snr_db": 20, "seed": args.seed}),
+             ("LPF", {"fs": params["fs"], "cutoff": 8000})]
+    if table2:
+        # Section IV-A lists 20 dB, whereas Table II labels this row 25 dB.
+        cases.append(("AWGN", {"snr_db": 25, "seed": args.seed}))
+    if args.table3:
+        cases += [("JIT", {"interval": 100, "seed": args.seed}),
+                  ("CRP", {"fraction": 0.1, "random_position": True, "seed": args.seed})]
+    if args.desync:
+        cases += [(name, dict(factor=factor, **({"fs": params["fs"]} if name == "PSM" else {})))
+                  for name in ("PSM", "TSM") for factor in (0.8, 0.9, 1.1, 1.2)]
+    if args.scaling:
+        cases += [("SCALE_RESAMPLE", {"factor": factor})
+                  for factor in (0.8, 0.9, 1.0, 1.1, 1.2)]
+    if args.extended or table2:
+        cases += [("MF", {"window": 3}), ("RS", {"fs": params["fs"], "target_fs": 22050}),
+                  ("RQ", {"bits": 8})]
+    if args.extended:
+        cases += [("CRP", {"fraction": 0.01, "position": 0.5})]
+    if args.mp3 or table2:
+        cases += [("MP3", {"fs": params["fs"], "bitrate": b}) for b in (64, 128)]
+    return cases
+
+
 def run(args):
     params = dict(PARAMS, n_bits=args.n_bits)
+    if getattr(args, "noise_compensation", False):
+        params["noise_compensation"] = True
     rng = np.random.default_rng(args.seed)
     if args.wav:
         host = load_wav(args.wav, params["fs"])
@@ -53,7 +84,11 @@ def run(args):
     if args.bps is not None:
         params["n_bits"] = max(1, round(len(host)/params["fs"]*args.bps))
     bits = rng.integers(0, 2, params["n_bits"])
-    marked = embed(host, bits, params)
+    encryption = getattr(args, "encrypt", False)
+    if encryption:
+        params["watermark_encryption"] = "logistic_p1_first_stable_sort"
+    embedded_bits = encrypt(bits) if encryption else bits
+    marked = embed(host, embedded_bits, params)
     embedding_snr = snr(host, marked)
     if args.export_audio:
         export = Path(args.output).with_suffix("")
@@ -61,42 +96,27 @@ def run(args):
         # Float WAV preserves the actual waveform; no hidden clipping or normalization.
         wavfile.write(export/"host.wav", params["fs"], host.astype(np.float32))
         wavfile.write(export/"watermarked.wav", params["fs"], marked.astype(np.float32))
-        np.savez(export/"exact_arrays.npz", host=host, watermarked=marked, bits=bits, fs=params["fs"])
+        np.savez(export/"exact_arrays.npz", host=host, watermarked=marked, bits=bits, embedded_bits=embedded_bits, fs=params["fs"])
         peaks = dict(host_peak=float(np.max(np.abs(host))),
                      watermarked_peak=float(np.max(np.abs(marked))),
                      samples_outside_pcm_range=int(np.count_nonzero((marked < -1) | (marked >= 1))),
                      note="Float WAV; no normalization. PEAQ backend must validate its format requirements.")
         (export/"quality_input.json").write_text(json.dumps(peaks, indent=2), encoding="utf-8")
-    cases = [("NONE", {}), ("AM", {"gain": 0.8}), ("AM", {"gain": 1.2}),
-             ("AWGN", {"snr_db": 15, "seed": args.seed}),
-             ("AWGN", {"snr_db": 20, "seed": args.seed}),
-             ("LPF", {"fs": params["fs"], "cutoff": 8000})]
-    if args.table3:
-        cases += [("JIT", {"interval": 100, "seed": args.seed}),
-                  ("CRP", {"fraction": 0.1, "random_position": True, "seed": args.seed})]
-    if args.desync:
-        cases += [(name, dict(factor=factor, **({"fs": params["fs"]} if name == "PSM" else {})))
-                  for name in ("PSM", "TSM") for factor in (0.8, 0.9, 1.1, 1.2)]
-    if args.scaling:
-        cases += [("SCALE_RESAMPLE", {"factor": factor})
-                  for factor in (0.8, 0.9, 1.0, 1.1, 1.2)]
-    if args.extended:
-        cases += [("MF", {"window": 3}), ("RS", {"fs": params["fs"], "target_fs": 22050}),
-                  ("RQ", {"bits": 8}), ("CRP", {"fraction": 0.01, "position": 0.5})]
-    if args.mp3:
-        cases += [("MP3", {"fs": params["fs"], "bitrate": b}) for b in (64, 128)]
+    cases = attack_cases(args, params)
     rows = []
     for name, settings in cases:
         attacked = marked.copy() if name == "NONE" else apply_attack(marked, name, **settings)
         for search in (False, True):
             start = time.perf_counter()
             recovered = extract(attacked, params, use_search=search)
+            cipher_error = ber(embedded_bits, recovered)
+            recovered = decrypt(recovered) if encryption else recovered
             error = ber(bits, recovered)
             rows.append(dict(source=source, source_type=source_type, seed=args.seed,
                              params=json.dumps(params, sort_keys=True), attack=name,
                              attack_params=json.dumps(settings, sort_keys=True), use_search=search,
                              input_samples=len(host), output_samples=len(attacked),
-                             embedding_snr_db=embedding_snr, ber=error,
+                             embedding_snr_db=embedding_snr, ber=error, cipher_ber=cipher_error, encrypted=encryption,
                              extraction_seconds=time.perf_counter()-start))
             print(f"{name:5} {settings!s:40} search={search} BER={error:.6f}")
     output = Path(args.output)
@@ -118,7 +138,7 @@ def run(args):
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
             versions[package] = None
-    manifest = dict(source=source, source_type=source_type, seed=args.seed, params=params,
+    manifest = dict(encrypted=encryption, crypto_convention="pd[0]=p1; stable sort; XOR then inverse permutation", source=source, source_type=source_type, seed=args.seed, params=params,
                     host_sha256=hashlib.sha256(host.astype("<f8").tobytes()).hexdigest(),
                     bits_sha256=hashlib.sha256(bits.astype("u1").tobytes()).hexdigest(),
                     git_revision=revision, python=platform.python_version(), dependencies=versions,
@@ -141,8 +161,11 @@ def main():
     capacity.add_argument("--n-bits", type=int, default=PARAMS["n_bits"])
     capacity.add_argument("--bps", type=float, help="bits per second of actual input duration")
     parser.add_argument("--k", type=float, help="per-run strength override; config.py is unchanged")
+    parser.add_argument("--encrypt", action="store_true", help="paper logistic permutation/XOR; not a security guarantee")
     parser.add_argument("--export-audio", action="store_true", help="export original/marked audio for listening and external quality evaluation")
     parser.add_argument("--mp3", action="store_true")
+    parser.add_argument("--noise-compensation", action="store_true", help="experimental white noise energy subtraction, outside paper baseline")
+    parser.add_argument("--table2", action="store_true", help="Table II common attacks plus text-only AWGN 20 dB")
     parser.add_argument("--table3", action="store_true", help="JIT 1/100 and random contiguous 10% crop")
     parser.add_argument("--desync", action="store_true", help="librosa PSM and TSM sweeps")
     parser.add_argument("--scaling", action="store_true", help="ideal resampling sweep; not real PSM")
