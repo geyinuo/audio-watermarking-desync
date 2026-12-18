@@ -2,6 +2,9 @@
 import io
 import json
 import math
+import subprocess
+
+import imageio_ffmpeg
 
 import numpy as np
 import soundfile as sf
@@ -11,7 +14,11 @@ from attacks import apply_attack
 from config import PARAMS
 from core.crypto import encrypt, decrypt
 from core.embed import embed
+from core.crop_recovery import recover_crop
+from experiments.extract_crop import format_payload
+from experiments.transcode import aac_roundtrip
 from core.extract import extract_diagnostics
+from experiments.temporal_decoder import temporal_variants
 from metrics import snr
 from .plot import bit_chart
 
@@ -24,6 +31,7 @@ ATTACKS = {
     "noise": ("AWGN", dict(snr_db=15, seed=42)),
     "pitch": ("PSM", dict(factor=1.1, fs=FS)),
     "tempo": ("TSM", dict(factor=1.1)),
+    "cascade": ("CASCADE", dict(bitrate=64, factor=1.1, snr_db=20, seed=42)),
     "crop": ("CRP", dict(fraction=0.1, random_position=True, seed=42)),
 }
 
@@ -115,7 +123,17 @@ def process(stream, raw):
         if name != "NONE":
             clean = extract_diagnostics(received, params)["bits"]
             report["clean_ber"] = float(np.mean(bits != clean))
-            attacked = apply_attack(received, name, **attack_settings)
+            if name == "CASCADE":
+                try:
+                    mp3 = apply_attack(received, "MP3", fs=FS, bitrate=attack_settings["bitrate"],
+                                       ffmpeg=imageio_ffmpeg.get_ffmpeg_exe())
+                    faster = apply_attack(aac_roundtrip(mp3), "TSM", factor=attack_settings["factor"])
+                    attacked = apply_attack(faster, "AWGN", snr_db=attack_settings["snr_db"],
+                                            seed=attack_settings["seed"])
+                except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                    raise ValueError("组合转码失败，请检查 FFmpeg 的 MP3 和 AAC 支持。") from exc
+            else:
+                attacked = apply_attack(received, name, **attack_settings)
             wav, received, report["attack_gain"] = export_pcm(attacked)
             files["processed.wav"] = ("audio", "测试处理后的音频", wav)
     result = extract_diagnostics(received, params)
@@ -129,12 +147,54 @@ def process(stream, raw):
         report.update(reference=bit_string(reference), errors=errors, ber=errors/n)
         message = f"共 {n} 位，读错 {errors} 位，误码率 {errors/n:.2%}。"
     if name != "NONE":
-        message = f"处理前误码率 {report['clean_ber']:.2%}。测试后" + message
+        message = f"处理前误码率 {report['clean_ber']:.2%}。测试后默认方案" + message
     if options["mode"] == "extract":
         preview = " ".join(report["extracted"][i:i+8] for i in range(0, min(n, 32), 8))
         message += f" 读出{'前 32 位' if n > 32 else '水印'}为 {preview}。"
     elif report["snr_db"] is not None:
         message += f" 嵌入信噪比 {report['snr_db']:.2f} dB，估计频率缩放因子 {result['estimated_factor']:.2f}。"
+    if name == "CRP":
+        try:
+            variant = recover_crop(received, params, len(host))
+        except ValueError:
+            message += " 裁剪后有效帧不足或缺口位置不明确，仅显示默认结果。"
+            report["crop_status"] = "unavailable"
+        else:
+            payload = format_payload(variant, options["scramble"])
+            erased = payload.count("?")
+            kept_errors = sum(a != b and b != "?" for a, b in zip(report["reference"], payload))
+            # Fill the encrypted gap with zero only for full-length scoring.
+            count = int(np.count_nonzero(bits != variant["bits"]))
+            report["comparison"] = dict(method="裁剪对齐（补零）", errors=count, ber=count/n,
+                                        extracted=payload, errors_saved=errors-count,
+                                        original_samples=len(host), erased=erased,
+                                        retained_errors=kept_errors, retained_ber=kept_errors/(n-erased))
+            message += (f" 按原长度对齐后，估计缺失 {erased} 位，保留部分读错 {kept_errors} 位。"
+                        f"缺口在解码前补零计分，全长误码率 {count/n:.2%}。")
+    if name in ("AWGN", "PSM", "TSM", "CASCADE"):
+        # Select by user-requested scenario, never by comparing against reference.
+        if name == "AWGN":
+            label = "噪声补偿"
+            variant = extract_diagnostics(received, dict(params, noise_compensation=True))
+        else:
+            label = "相邻帧与定位校正"
+            key = "localized"
+            if not text:
+                key = "balanced"
+                label = "定位与比特平衡"
+            corrected = params
+            if name == "CASCADE":
+                label = "噪声与定位校正"
+                corrected = dict(params, noise_compensation=True)
+            variant = temporal_variants(received, corrected)[key]
+        alt = decrypt(variant["bits"]) if options["scramble"] else variant["bits"]
+        count = int(np.count_nonzero(reference != alt))
+        delta = errors - count
+        report["comparison"] = dict(method=label, errors=count, ber=count/n,
+                                    extracted=bit_string(alt), errors_saved=delta,
+                                    estimated_factor=variant["estimated_factor"])
+        effect = "两者持平" if not delta else f"{'少' if delta > 0 else '多'}读错 {abs(delta)} 位"
+        message += f" 同一音频用{label}读错 {count} 位（{count/n:.2%}），{effect}。"
     files["bits.png"] = ("image", "水印读取结果", bit_chart(recovered, reference, report))
     files["report.json"] = ("json", "完整水印与实验指标",
                             json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False).encode())

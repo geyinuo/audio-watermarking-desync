@@ -17,7 +17,8 @@ def bit_chart(bits, reference, report):
     rows = math.ceil(n / cols)
     step = min(31, 1024 // cols)
     bottom = 197 + step*rows
-    canvas = Image.new("RGB", (1120, bottom+100), "#F6FAFA")
+    comparison = report.get("comparison")
+    canvas = Image.new("RGB", (1120, bottom+100+(168 if comparison else 0)), "#F6FAFA")
     draw = ImageDraw.Draw(canvas)
 
     def text(x, y, cn, en, size, color=navy):
@@ -47,6 +48,19 @@ def bit_chart(bits, reference, report):
     text(48, bottom+30, details, details, 23)
     caption = report["attack"]
     text(860, bottom+30, f"处理   {caption}", f"Test   {caption}", 22)
+    if comparison:
+        draw.line((48, bottom+80, 1072, bottom+80), fill=light, width=2)
+        text(48, bottom+95, "同一音频的误码率 · 越低越好（上图为默认方案）",
+             "Bit error rate / lower is better (default shown above)", 22)
+        for index, (label, data) in enumerate([("默认方案", report), (comparison["method"], comparison)]):
+            y = bottom + 148 + 48 * index
+            text(48, y-7, label, "Alternative" if index else "Default", 22)
+            draw.rectangle((300, y, 859, y+17), fill=light)
+            width = round(560 * data["ber"])
+            if width:
+                draw.rectangle((300, y, 299+width, y+17), fill=teal if index else navy)
+            text(885, y-8, f"{data['ber']:.2%} · {data['errors']} 位",
+                 f"{data['ber']:.2%} / {data['errors']}", 21)
     out = BytesIO()
     canvas.save(out, format="PNG")
     return out.getvalue()
