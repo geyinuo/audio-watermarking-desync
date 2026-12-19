@@ -8,6 +8,7 @@ COPY config.py ./
 COPY core/ core/
 COPY attacks/ attacks/
 COPY metrics/ metrics/
+COPY experiments/__init__.py experiments/temporal_decoder.py experiments/transcode.py experiments/extract_crop.py experiments/
 COPY webapp/ webapp/
 COPY --from=frontend / /app/site/
 USER demo

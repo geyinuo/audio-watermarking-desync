@@ -5,7 +5,6 @@ import numpy as np
 from config import PARAMS
 from core.crop_recovery import recover_crop
 from core.crypto import decrypt, key_stream
-from experiments.run_experiments import load_wav
 
 
 def format_payload(result, encrypted):
@@ -20,6 +19,8 @@ def format_payload(result, encrypted):
 
 
 def main():
+    from experiments.run_experiments import load_wav
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wav")
     parser.add_argument("--n-bits", type=int, required=True)

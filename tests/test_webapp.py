@@ -56,6 +56,45 @@ class WebTests(unittest.TestCase):
         r = self.files(self.post(dict(mode="extract", scramble=False), data))
         self.assertEqual(self.client.get(r["report.json"]).json["extracted"], report["extracted"])
 
+    def test_paired_comparison(self):
+        from webapp.processing import decode
+        from experiments.temporal_decoder import temporal_variants
+        from core.extract import extract_diagnostics
+        from core.crypto import decrypt
+        from config import PARAMS
+
+        for name in ("noise", "tempo", "pitch", "crop", "cascade", "none"):
+            with self.subTest(name=name):
+                files = self.files(self.post(dict(attack=name)))
+                report = self.client.get(files["report.json"]).json
+                if name == "crop":
+                    result = report["comparison"]
+                    self.assertGreater(result["erased"], 0)
+                    self.assertEqual(result["extracted"].count("?"), result["erased"])
+                    self.assertEqual(len(result["extracted"]), report["n_bits"])
+                    continue
+                if name == "none":
+                    self.assertNotIn("comparison", report)
+                    continue
+                x = decode(io.BytesIO(self.client.get(files["processed.wav"]).data))
+                params = dict(PARAMS, n_bits=report["n_bits"])
+                if name == "noise":
+                    alt = extract_diagnostics(x, dict(params, noise_compensation=True))
+                else:
+                    params["noise_compensation"] = name == "cascade"
+                    alt = temporal_variants(x, params)["balanced"]
+                result = report["comparison"]
+                self.assertEqual(result["extracted"], "".join(map(str, decrypt(alt["bits"]))))
+                count = sum(a != b for a, b in zip(result["extracted"], report["reference"]))
+                self.assertEqual(result["errors_saved"], report["errors"] - count)
+                self.assertEqual(result["ber"], count / report["n_bits"])
+
+    def test_custom_watermark_can_be_intentionally_unbalanced(self):
+        files = self.files(self.post(dict(attack="tempo", watermark="0" * 180, scramble=False)))
+        report = self.client.get(files["report.json"]).json
+        self.assertEqual(report["comparison"]["method"], "相邻帧与定位校正")
+        self.assertEqual(report["reference"], "0" * 180)
+
     def test_invalid_requests(self):
         for args in [dict(strength=0), dict(bit_count=True), dict(watermark="hello"),
                      dict(mode="extract", attack="tempo"), dict(unknown=1), []]:

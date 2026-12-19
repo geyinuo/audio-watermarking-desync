@@ -10,4 +10,9 @@
 !core/*.py
 !metrics/
 !metrics/*.py
+!experiments/
+!experiments/__init__.py
+!experiments/temporal_decoder.py
+!experiments/transcode.py
+!experiments/extract_crop.py
 **/__pycache__/

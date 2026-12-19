@@ -2,7 +2,7 @@
 
 复现 Donghan Li、Zhe Chen、Fuliang Yin 的 [Audio Watermarking Scheme Based on Improved QIM and Residual-Guided Scaling Factor Against Desynchronization Attacks](https://doi.org/10.1109/TASLPRO.2025.3622940)（2025）。方法使用 DCT 频带范数、量化索引调制和残差搜索，无需训练、模型权重或 GPU。
 
-当前版本可嵌入、提取和测试音频水印，已接入课程前端。论文中的鲁棒性数值尚未全面复现。网页使用默认解码器，不自动叠加噪声补偿、裁剪恢复或相邻帧校正。
+当前版本可嵌入、提取和测试音频水印，已接入课程前端。论文中的鲁棒性数值尚未全面复现。网页保留默认解码成绩，白噪声、变调、变速、连续裁剪及组合测试另显示同一音频的实验方案对照，见[演示说明](docs/web_demo.md)。
 
 [组内交接与核心文件变动（12 月 16 日）](docs/handoff_20261216.md)
 
@@ -13,6 +13,8 @@
 ```powershell
 .\start-demo.ps1
 ```
+
+脚本优先使用本仓库的 .venv，自动查找同级前端仓库和本机原有目录。其他布局可执行 .\start-demo.ps1 -Frontend "前端仓库路径" -Python "Python解释器路径"。
 
 打开 [水印工作区](http://127.0.0.1:8765/#/methods/qim_desync)，点“用样例试一试”，再点“开始处理”。页面会显示水印读取图、含水印 WAV 和 JSON。下载 WAV，清空页面，切换到“单独提取”，上传刚下载的文件。使用相同强度和置乱开关，填入原比特串即可对照。若只想读取，参考水印可留空。按 Ctrl+C 停止服务。
 
@@ -48,7 +50,7 @@ python -m experiments.run_experiments --wav data/shared_kaleidoscope_10s.wav --b
 |项目计划与分工|[复现计划](复现计划与分工.md)|
 |公式解释与实现差异|[实现核对](docs/implementation_audit_20261214.md)、[频段与量化对照](docs/paper_choices_20261215.md)|
 |默认方法的实验|[表 II](docs/table2_results.md)、[表 III 对照](docs/paper_choices_20261215.md)、[音质与误码率](docs/strength_comparison.md)|
-|跨曲目验证|[变速分帧对照](docs/alignment.md)、[定位改进与局限](docs/location.md)、[六首新曲目的结果与复跑方法](docs/holdout.md)|
+|跨曲目验证|[连续裁剪与组合转码](docs/combined.md)、[随机水印定位优化](docs/balance.md)、[变速分帧对照](docs/alignment.md)、[定位改进与局限](docs/location.md)、[六首新曲目的结果与复跑方法](docs/holdout.md)|
 |扩展方案与局限|[二次压缩与窄带传输](docs/delivery_robustness.md)、[强噪声](docs/noise_compensation.md)、[连续裁剪](docs/crop_recovery.md)、[变调变速](docs/temporal_comparison.md)、[弱频段对照](docs/weak_band.md)|
 |实验工具与报告|[工具用法](docs/tooling.md)、[报告素材](docs/b_report_material.md)|
 
