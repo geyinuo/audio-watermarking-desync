@@ -1,0 +1,195 @@
+{
+  "paper_doi": "10.1109/TASLPRO.2025.3622940",
+  "status": "definitions_verified_against_local_page_images; implementation_not_fully_resolved",
+  "parameters": {
+    "fs": 44100,
+    "source_bits": 16,
+    "f1": 500,
+    "f2": 2500,
+    "f3": 3000,
+    "f4": 6000,
+    "k": 0.23,
+    "L1": 0.5,
+    "L2": 1.5,
+    "search_step": 0.02
+  },
+  "table_I": {
+    "genres": [
+      "Blues",
+      "Classical",
+      "Hip-hop",
+      "Jazz",
+      "Pop",
+      "Rock"
+    ],
+    "durations_seconds": [
+      10,
+      30,
+      60,
+      120
+    ],
+    "clips": 24,
+    "track_ids_available": false
+  },
+  "table_III": {
+    "unit": "BER percent",
+    "rate_order": [
+      "+10%",
+      "-10%",
+      "+20%",
+      "-20%"
+    ],
+    "30": {
+      "blues": {
+        "TSM": [
+          1.01,
+          1.22,
+          2.07,
+          2.9
+        ],
+        "PSM": [
+          1.22,
+          2.61,
+          3.23,
+          3.97
+        ],
+        "JIT": 6.62,
+        "CRP": 14.04
+      },
+      "classical": {
+        "TSM": [
+          1.16,
+          1.75,
+          2.23,
+          2.71
+        ],
+        "PSM": [
+          1.19,
+          1.45,
+          2.28,
+          3.19
+        ],
+        "JIT": 4.61,
+        "CRP": 14.18
+      },
+      "hip-hop": {
+        "TSM": [
+          1.65,
+          2.23,
+          2.07,
+          2.24
+        ],
+        "PSM": [
+          1.36,
+          2.33,
+          3.76,
+          5.19
+        ],
+        "JIT": 5.32,
+        "CRP": 7.46
+      }
+    },
+    "40": {
+      "jazz": {
+        "TSM": [
+          1.1,
+          1.37,
+          1.53,
+          3.12
+        ],
+        "PSM": [
+          1.17,
+          1.98,
+          2.71,
+          3.76
+        ],
+        "JIT": 10.47,
+        "CRP": 14.29
+      },
+      "pop": {
+        "TSM": [
+          1.06,
+          1.62,
+          2.73,
+          2.85
+        ],
+        "PSM": [
+          1.42,
+          1.94,
+          3.62,
+          6.89
+        ],
+        "JIT": 5.16,
+        "CRP": 12.44
+      },
+      "rock": {
+        "TSM": [
+          1.72,
+          2.1,
+          2.23,
+          2.44
+        ],
+        "PSM": [
+          2.11,
+          3.07,
+          4.63,
+          5.35
+        ],
+        "JIT": 8.32,
+        "CRP": 16.65
+      }
+    }
+  },
+  "table_IV": {
+    "30": {
+      "snr_db": 25.67,
+      "odg": -0.75
+    },
+    "40": {
+      "snr_db": 25.39,
+      "odg": -0.81
+    }
+  },
+  "unresolved": [
+    "DCT printed Eq1 indexing and cosine versus standard DCT-II",
+    "Eq13 gamma_j*N versus Eq14 gamma_j=floor(N*f_j/fs)",
+    "Eq16 sum versus implemented mean",
+    "Eq18 zero-cell branch and nonnegative singular values",
+    "Eq22 literal requantization versus nearest positive lattice",
+    "Eq21 normalized residual versus Algorithm2 unnormalized residual",
+    "Eq40 printed SNR versus conventional energy ratio",
+    "TSM signed rate meaning and attack backend settings",
+    "JIT deletion/insertion policy",
+    "CRP contiguous versus scattered deletion",
+    "source channel handling and exact track identities",
+    "PEAQ resampling and amplitude conventions",
+    "meaning and repetition protocol of table plus/minus values"
+  ],
+  "excluded_from_paper_baseline": [
+    "noise_compensation",
+    "original_duration_resampling",
+    "temporal_equalization",
+    "phase_search",
+    "crop_recovery_with_erasures",
+    "weighted_embedding",
+    "SNR_strength_matching",
+    "fine_frequency_search"
+  ],
+  "table_II": {
+    "genre_rate_groups": "same as Table III",
+    "proposed_ber_percent": 0.0,
+    "attacks": [
+      "AS80",
+      "AS120",
+      "RS_half",
+      "RQ_8bit",
+      "LPF_8kHz",
+      "AWGN25",
+      "AWGN15",
+      "MF_3",
+      "MP3_128",
+      "MP3_64"
+    ],
+    "prose_conflict": "Section IV prose specifies AWGN20 instead of Table II AWGN25; run both explicitly"
+  }
+}

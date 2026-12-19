@@ -32,14 +32,32 @@ def apply_attack(audio, name, **kw):
         factor = float(kw.pop("factor", 1.0))
         if not np.isfinite(factor) or not 0.5 <= factor <= 2:
             raise ValueError("factor must lie in [0.5, 2]")
+        # Explicit STFT conditions for reproducibility. With no overrides,
+        # preserve librosa's original defaults and the existing baseline.
+        options = {}
+        if any(key in kw for key in ('n_fft','hop_length','window')):
+            n_fft = kw.pop('n_fft',2048)
+            hop = kw.pop('hop_length',None)
+            window = kw.pop('window','hann')
+            if type(n_fft) is not int or n_fft<32:
+                raise ValueError('n_fft must be an integer at least 32')
+            if hop is None:hop=n_fft//4
+            if type(hop) is not int or not 0<hop<=n_fft:
+                raise ValueError('hop_length must lie in [1, n_fft]')
+            if window not in ('hann','sqrt_hann'):
+                raise ValueError('window must be hann or sqrt_hann')
+            if window=='sqrt_hann':
+                from scipy.signal.windows import hann
+                window=np.sqrt(hann(n_fft,sym=False))
+            options=dict(n_fft=n_fft,hop_length=hop,window=window)
         if name == "PSM":
             fs = kw.pop("fs", 44100)
             if not isinstance(fs, int) or fs <= 0:
                 raise ValueError("fs must be a positive integer")
-            result = librosa.effects.pitch_shift(x, sr=fs, n_steps=12*np.log2(factor))
+            result = librosa.effects.pitch_shift(x, sr=fs, n_steps=12*np.log2(factor),**options)
         else:
             # factor is playback speed: >1 means shorter duration, unchanged pitch.
-            result = librosa.effects.time_stretch(x, rate=factor)
+            result = librosa.effects.time_stretch(x, rate=factor,**options)
     elif name == "SCALE_RESAMPLE":
         from scipy.signal import resample
         factor = float(kw.pop("factor", 1.0))

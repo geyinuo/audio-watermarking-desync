@@ -1,0 +1,13 @@
+{
+  "main_conditions": 1188,
+  "duration_conditions": 264,
+  "formula_conditions": 336,
+  "engine_conditions": 324,
+  "total_conditions": 2112,
+  "old_cli_decoder_rows_checked": 44,
+  "engine_baseline_rows_checked": 108,
+  "clean_and_pcm16_conditions": 176,
+  "clean_and_pcm16_errors": 0,
+  "input_hashes_valid": true,
+  "duplicate_conditions": 0
+}

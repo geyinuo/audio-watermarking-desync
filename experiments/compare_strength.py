@@ -16,8 +16,10 @@ from experiments.run_experiments import load_wav
 from metrics import ber, snr
 
 
-def select_strength(host, bits, params, target_db):
+def select_strength(host, bits, params, target_db, *, max_k=0.6):
     """Choose k before attack. Orthonormal DCT preserves squared error."""
+    if not np.isfinite(max_k) or max_k < 0.1 or not np.isfinite(target_db):
+        raise ValueError("invalid strength ceiling or SNR target")
     frames, width = frame_audio(host, len(bits))
     spectrum = dct(frames, norm="ortho", axis=1)
 
@@ -39,7 +41,7 @@ def select_strength(host, bits, params, target_db):
         error = np.sum((marks - mid)**2)
         return abs(10*np.log10(energy/error) - target_db) if error else np.inf
 
-    for k in sorted((i/100 for i in range(10, 61)), key=distance):
+    for k in sorted((i/100 for i in range(10, int(np.floor(max_k*100))+1)), key=distance):
         marked = embed(host, bits, dict(params, k=k))
         if np.min(marked) >= -1 and np.max(marked) < 1:
             return k

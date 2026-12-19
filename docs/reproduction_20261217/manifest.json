@@ -1,0 +1,56 @@
+{
+  "python": "3.11.9",
+  "params": {
+    "fs": 44100,
+    "f1": 500,
+    "f2": 2500,
+    "f3": 3000,
+    "f4": 6000,
+    "k": 0.23,
+    "n_bits": 64,
+    "L1": 0.5,
+    "L2": 1.5,
+    "search_step": 0.02
+  },
+  "jobs": 72,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "inputs": {
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\brahms.wav": "9e75fbbdd8f929c8ba59e46e0c6d4282b501703933d8a10124b3f94e1cde19c7",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\choice.wav": "efdd8e1115e794b3b8f5814e8bfee44a584d55a72ae2a4a77db223cd1a250ac2",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\fishin.wav": "3edc83c915e43124440781e9e98208e94e0070d27f7a0ad74026b709a7cc51b8",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\nutcracker.wav": "0e86981d1e960d20bd2a89378fee6616c9411a8e79df10416627db400c4550d3",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\pistachio.wav": "9795bc762c662edd2b582d03371c0f1c4d9948d44c82196b3f178be79d3949be",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\data\\holdout\\vibeace.wav": "ba97ed5a7419e54eeb840c8716f61db5a0916e36063846709bb89662f65984a8"
+  },
+  "code": {
+    "config.py": "bb8f2edcbef89ed5465eeb064f1ad21d32a78f17be104599c01c0c52fd83516e",
+    "core\\common.py": "00ddd365e37d36b4a266dfda511832c370fe470a2becebb841d0b63e33e4e4a2",
+    "core\\crop_recovery.py": "a7da567d94c3826a27c753f5f55d3e8fe7f62f6cbf3d9a3b8258bd24d90ae51a",
+    "core\\crypto.py": "cca5b20b228c6d2ec0b2fe4081acd2939dfd521cf3470d4ba256cae9ab0ce124",
+    "core\\embed.py": "3b98b745cbc076001807545b856b43c2e08a1e3447d792ff0e907f2601dca68e",
+    "core\\experimental_search.py": "b383fe39c06c5f8439d849ed4d3a861ea244e3da7c8ebd8761a8c4bcb5ca6056",
+    "core\\extract.py": "fdd30585c9e189e48c350fc2ed78ad1fe070be5746581685193066b7ef040b39",
+    "core\\search.py": "0f4d063d6d8ba55fe4f17baf61680ba163f810cfbaac42c6973a2c8fe0d37564",
+    "core\\__init__.py": "1a7afef4be463d92aab9c5b250f8bb967116b18f881cbe2dfc2001710e526440",
+    "attacks\\attacks.py": "c0b1180ffe377a7eb52d8024b42cd34a2b9f637810b7ec268c1ffd8c4cc36cff",
+    "attacks\\__init__.py": "1521d2370b57ccf6520e4fd14caac921691aae139c67e266049b8d8fdb7a85e9",
+    "C:\\Users\\15801\\OneDrive\\\u684c\u9762\\\u8bed\u97f3\u540e\u7f6e\u6c34\u5370\\experiments\\reproduce_core.py": "34c1e1664d980d142f7b71b850bd83be983152b75c1d73ee4a55dbe09651e05c"
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "librosa": "0.11.0",
+    "soundfile": "0.14.0",
+    "imageio-ffmpeg": "0.8.2"
+  },
+  "revision": "e1c3733672487891c1be97b5719b2670557045a2",
+  "working_tree": "A  tests/diag_desync.py\nM  \"\\345\\244\\215\\347\\216\\260\\347\\226\\221\\347\\202\\271\\344\\270\\216\\345\\276\\205\\346\\240\\270\\345\\256\\236.md\"\n?? docs/external_reproduction_leads_20261217.md\n?? experiments/reproduce_core.py",
+  "assumptions": "2N mapping; mean Gamma; nearest positive QIM; Eq28 normalized; encrypted; float attack pipeline; PCM16 separate",
+  "scope": "Substitute music, not original Table I; known frequency is diagnostic only",
+  "complete": true,
+  "conditions": 1188
+}
