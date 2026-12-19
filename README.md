@@ -48,6 +48,7 @@ python -m experiments.run_experiments --wav data/shared_kaleidoscope_10s.wav --b
 |内容|入口|
 |---|---|
 |项目计划与分工|[复现计划](复现计划与分工.md)|
+|实验日两线计划|[两线实验计划](复现实验日两线计划_20261219.md)|
 |公式解释与实现差异|[实现核对](docs/implementation_audit_20261214.md)、[频段与量化对照](docs/paper_choices_20261215.md)|
 |默认方法的实验|[表 II](docs/table2_results.md)、[表 III 对照](docs/paper_choices_20261215.md)、[音质与误码率](docs/strength_comparison.md)|
 |跨曲目验证|[连续裁剪与组合转码](docs/combined.md)、[随机水印定位优化](docs/balance.md)、[变速分帧对照](docs/alignment.md)、[定位改进与局限](docs/location.md)、[六首新曲目的结果与复跑方法](docs/holdout.md)|
