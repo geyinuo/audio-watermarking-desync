@@ -117,6 +117,25 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 数据：[oracle holdout](../results/oracle_holdout_512_20261220/oracle_conditions.csv)、[oracle other](../results/oracle_other_512_20261220/oracle_conditions.csv)。
 
+## 对齐后再固定频段（TSM，holdout 512 锁）
+
+TSM 保音高，真实 L=1；对齐后可以直接用固定频段解码（search=False）。holdout 512 锁 TSM，BER %：
+
+| 配置 / bps | 基线 search | 对齐+search | 对齐+fixed |
+|---|---:|---:|---:|
+| existing / 30 | 5.89 | 1.92 | 2.00 |
+| existing / 40 | 2.00 | 0.73 | 0.77 |
+| N_nearest / 30 | 12.86 | 8.28 | 8.22 |
+| N_nearest / 40 | 11.19 | 4.27 | 5.31 |
+| N_literal / 30 | 13.47 | 8.56 | 8.33 |
+| N_literal / 40 | 11.17 | 8.40 | 5.42 |
+| N_zero_bit0 / 30 | 13.28 | 8.08 | 8.25 |
+| N_zero_bit0 / 40 | 11.33 | 4.50 | 5.31 |
+
+**结论**：对齐+fixed 不是统一更好：N_literal 40 改善明显（8.40→5.42），N_literal 30、N_nearest 30 小幅改善；existing、N_zero 40、N_nearest 40 略差。对齐后 search 已接近名义真值，搜索仍可能利用攻击窗/相位效应找到比 L=1 更好的候选；因此不能简单把 TSM 解码改成 fixed。报告里两种都列。
+
+数据：[aligned fixed holdout](../results/aligned_fixed_holdout_20261220/aligned_fixed.csv)、[aligned fixed other](../results/aligned_fixed_other_20261220/aligned_fixed.csv)。
+
 ## 建议的接收端组合（扩展）
 
 - TSM：对齐（需 `original_samples`）后搜索，可加先验 λ=0.02；
@@ -140,7 +159,7 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 - [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)、[oracle_conditions.py](../experiments/oracle_conditions.py)
 - [align_prior_probe.py](../experiments/align_prior_probe.py)、[prepare_condition_profiles.py](../experiments/prepare_condition_profiles.py)
 - [search_prior_formula.py](../experiments/search_prior_formula.py)、[search_prior_conditions.py](../experiments/search_prior_conditions.py)
-- [align_conditions_tsm.py](../experiments/align_conditions_tsm.py)、[align_metadata_check.py](../experiments/align_metadata_check.py)、[blind_alignment_probe.py](../experiments/blind_alignment_probe.py)
+- [align_conditions_tsm.py](../experiments/align_conditions_tsm.py)、[align_metadata_check.py](../experiments/align_metadata_check.py)、[blind_alignment_probe.py](../experiments/blind_alignment_probe.py)、[aligned_fixed_probe.py](../experiments/aligned_fixed_probe.py)
 - [native_optimization_20261220.png](native_optimization_20261220.png)
 
 ## 需要注意
