@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "b0091c7",
+  "files": {
+    "experiments/paper_formula.py": "547f6127ac6aa11500f0ccd0a1c93719a7f123b26f56c93e78e1d2022c1f12ae",
+    "core/search.py": "4edf02106667f1174179d4668c73a215bc21ef05c1cb89485400ed26af24b75e",
+    "experiments/joint_quality_noise.py": "babf86344e7ff956373357c12e497dcd91b8462a6b07a9b2a0f2090558f78f43",
+    "experiments/native_duration_batch.m": "0b023fe3b5f1b82beb735e425f7b13a88bd62b7bbb8abb497bf08351f8cf3d85",
+    "experiments/native_duration_quality.m": "a75e10fcf6a3a1f9482d279669e6e32d44dc956bcdb8faed8bfcfe61b1e90db2"
+  },
+  "seed": 721,
+  "interpretation": "N mapping, MATLAB endpoints, mean Gamma",
+  "selection": "six predefined full-recording 10-second excerpts, all candidates retained",
+  "limitations": "Development screening only; no new independent holdout claim. Optional noise compensation and original-length alignment are extensions."
+}
