@@ -81,6 +81,8 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 | N_zero_bit0 / 30 | 13.28 → 8.08 | 8.67 → 8.67 |
 | N_zero_bit0 / 40 | 11.33 → 4.50 | 4.90 → 4.90 |
 
+同条件的 **dev 6 首**（开发曲目，仅作对照）：TSM 基线 → 组合为 N_literal/30 6.72→1.56、N_literal/40 9.81→7.48、N_zero_bit0/30 6.86→1.92、N_zero_bit0/40 9.58→7.83；PSM 为 2.83→2.83、8.29→8.06、2.78→2.64、8.19→8.10。dev 的 30 bps 组合值（TSM 1.6–1.9%、PSM 2.6–2.8%）已接近原文目标（1.94/2.65），但独立 holdout 明显更差（8.3–8.6%）；这既说明开发集结果不能当证据，也说明原文的曲目/攻击条件可能比我们的 holdout 更有利。
+
 ## 相关脚本
 
 - [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)
