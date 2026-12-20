@@ -136,6 +136,21 @@ TSM 保音高，真实 L=1；对齐后可以直接用固定频段解码（search
 
 数据：[aligned fixed holdout](../results/aligned_fixed_holdout_20261220/aligned_fixed.csv)、[aligned fixed other](../results/aligned_fixed_other_20261220/aligned_fixed.csv)。
 
+## 时长泛化（existing 2N/nearest，512 锁）
+
+在 `data/fma_durations` 的 24 个片段（6 首完整录音的 10/30/60/120 秒嵌套截段，每体裁第一首）上，用 existing 解释、512 锁、seed=701，共 192 条攻击/解码（BER %，每格 3 首 × 4 倍率均值）。注意：这与 holdout 六首不是同一段音频，数值不能直接比较。
+
+| bps | 攻击 | 10s | 30s | 60s | 120s |
+|---|---:|---:|---:|---:|---:|
+| 30 | TSM 基线 → 对齐 | 4.28 → 1.53 | 12.60 → 3.77 | 23.59 → 3.22 | 33.04 → 2.56 |
+| 30 | PSM 基线（对齐为恒等） | 1.64 | 2.44 | 2.55 | 2.34 |
+| 40 | TSM 基线 → 对齐 | 4.75 → 3.67 | 21.14 → 7.49 | 37.58 → 8.51 | 42.54 → 7.04 |
+| 40 | PSM 基线 | 9.31 | 5.63 | 7.44 | 6.67 |
+
+**结论**：existing 的 TSM 基线同样随长度严重恶化（30 bps 4.28→33.04；40 bps 4.75→42.54），对齐把它拉回到 1.5–8.5%；PSM 在各时长保持稳定（1.6–9.3%）。30 bps 对齐后接近或优于论文目标（1.94/2.65），40 bps 仍高于论文（1.99/3.22），尤其 PSM 约 5.6–9.3%。
+
+数据：[decoded.csv](../results/durations_existing_20261220/decoded.csv)。
+
 ## 建议的接收端组合（扩展）
 
 - TSM：对齐（需 `original_samples`）后搜索，可加先验 λ=0.02；
@@ -158,6 +173,7 @@ TSM 保音高，真实 L=1；对齐后可以直接用固定频段解码（search
 
 - [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)、[oracle_conditions.py](../experiments/oracle_conditions.py)
 - [align_prior_probe.py](../experiments/align_prior_probe.py)、[prepare_condition_profiles.py](../experiments/prepare_condition_profiles.py)
+- [prepare_duration_profile.py](../experiments/prepare_duration_profile.py)、[decode_duration_profile.py](../experiments/decode_duration_profile.py)
 - [search_prior_formula.py](../experiments/search_prior_formula.py)、[search_prior_conditions.py](../experiments/search_prior_conditions.py)
 - [align_conditions_tsm.py](../experiments/align_conditions_tsm.py)、[align_metadata_check.py](../experiments/align_metadata_check.py)、[blind_alignment_probe.py](../experiments/blind_alignment_probe.py)、[aligned_fixed_probe.py](../experiments/aligned_fixed_probe.py)
 - [native_optimization_20261220.png](native_optimization_20261220.png)
