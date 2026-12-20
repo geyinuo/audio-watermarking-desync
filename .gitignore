@@ -14,3 +14,6 @@ venv/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 给搭档的资料包（大文件，不入库）
+partner_bundle_*.zip
