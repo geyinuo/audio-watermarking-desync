@@ -6,6 +6,30 @@
 
 [组内交接与核心文件变动（12 月 16 日）](docs/handoff_20261216.md)
 
+## 一分钟看效果
+
+选择一个样例页签，再点“用样例试一试”载入音频和对应参数，最后点“开始处理”。仅切换页签只会切换预览。建议验收时选择白噪声对照。
+
+| 六秒旋律，180 位 | 默认提取 | 实验对照 |
+|---|---:|---|
+| 正常提取 | 0 位错误 | 可下载 WAV 重新提取 |
+| 白噪声 15 dB | 97 位错误 | 补偿后 0 位错误 |
+| 单段裁剪 10% | 88 位错误 | 已知原长度，对齐并补零计分后 10 位错误，19 位缺失 |
+
+以上是本机样例实测，仅代表这一段合成旋律。结果卡按全部位数计分，色条可翻页，每页最多 96 位，灰色表示缺失。没有参考水印时不计算误码率。完整比特串可在 report.json 中查看。多段裁剪和 8 位导出实验仅供离线研究，未纳入网页默认流程。
+
+## 版本与交付
+
+使用后端 `tooling` 与前端 [feature/qim-watermark](https://github.com/geyinuo/algorithm_research_frontend/tree/feature/qim-watermark)。[实验记录](docs/partner_20261220/README.md) · [第二轮结果与限制](docs/partner_20261220/round2.md) · [云端操作指南](docs/cloud.md)。
+
+按下文构建前端后，在后端根目录执行以下命令。若前端源码更新，请先重新构建。打包脚本不会覆盖同名文件，每次发布请用新文件名。
+
+```powershell
+python package_demo.py ../algorithm_research_frontend ../qim-cloud-trial.zip
+```
+
+压缩包自带已构建的网页、服务代码、Dockerfile、依赖清单、文件校验值和服务器说明。无需上传原始音乐或整份 Git 仓库。服务器首次构建需要联网。解压后按包内 README 启动容器，执行 `docker exec qim-trial python verify_demo.py` 验证六个样例和下载重传。当前只完成解压后的本地验证，Docker 及云端仍待实测。
+
 ## 本地启动
 
 本机已生成前端 dist 且使用项目本地依赖时，在本仓库 PowerShell 执行：
@@ -20,16 +44,16 @@
 
 ### 从空环境安装
 
-使用 Python 3.12 和 Node.js 22 或更新的 LTS。以下命令假定 [本组前端](https://github.com/geyinuo/algorithm_research_frontend) 与本仓库位于同一父目录。需要包含 qim_desync 配置的前端版本和含 webapp 的后端版本。若路径不同，请修改 frontend 变量。
+使用 Python 3.12、Node.js 24 和 pnpm 11。以下命令假定 [本组前端](https://github.com/geyinuo/algorithm_research_frontend) 与本仓库位于同一父目录。需要包含 qim_desync 配置的前端版本和含 webapp 的后端版本。若路径不同，请修改 frontend 变量。
 
 ```powershell
 $frontend = "../algorithm_research_frontend"
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
 Push-Location $frontend
-npm install
-npm test
-npm run build
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run build
 Pop-Location
 .\.venv\Scripts\python.exe -m webapp --frontend "$frontend/dist"
 ```
