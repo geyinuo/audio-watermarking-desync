@@ -1,0 +1,13 @@
+genre,profile,excerpts,odg_mean,odg_min,odg_max
+blues,N_literal,4,-2.7195,-2.779,-2.622
+blues,N_zero_bit0,4,-2.1340000000000003,-2.201,-2.097
+classical,N_literal,4,-3.66275,-3.81,-3.522
+classical,N_zero_bit0,4,-3.6887499999999998,-3.77,-3.622
+hip-hop,N_literal,4,-2.647,-3.171,-2.372
+hip-hop,N_zero_bit0,4,-2.34625,-2.694,-2.136
+jazz,N_literal,4,-3.666,-3.754,-3.618
+jazz,N_zero_bit0,4,-3.7605,-3.782,-3.734
+pop,N_literal,4,-1.60175,-3.057,-1.002
+pop,N_zero_bit0,4,-1.48475,-2.656,-0.995
+rock,N_literal,4,-2.83,-3.333,-1.886
+rock,N_zero_bit0,4,-2.5065,-3.032,-1.513

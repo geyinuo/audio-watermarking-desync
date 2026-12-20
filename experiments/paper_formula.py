@@ -9,6 +9,7 @@ from decimal import Decimal
 import numpy as np
 from scipy.fft import dct,idct
 from core.common import frame_audio
+from core.search import estimate_noise_power, band_norms
 
 
 @dataclass(frozen=True)
@@ -58,10 +59,11 @@ def features(spectrum,p,choice,factor=1.):
     width=spectrum.shape[1]
     low=indices(width,p['f1']*factor,p['f2']*factor,p['fs'],choice)
     mid=indices(width,p['f3']*factor,p['f4']*factor,p['fs'],choice)
-    low_norm=np.linalg.norm(spectrum[:,low],axis=1)
+    noise_power=p.get('_formula_noise_power',0.)
+    low_norm=band_norms(spectrum[:,low],noise_power)
     gamma=p['k']*(low_norm.sum() if choice.step=='sum' else low_norm.mean())
     if gamma<=1e-12:raise ValueError('insufficient low-band energy')
-    return np.linalg.norm(spectrum[:,mid],axis=1),gamma,mid
+    return band_norms(spectrum[:,mid],noise_power),gamma,mid
 
 
 def embed_formula(host,bits,p,choice):
@@ -80,8 +82,10 @@ def embed_formula(host,bits,p,choice):
                        zero_cells=int(np.sum(np.floor(values/gamma+.5)==0)),**asdict(choice))
 
 
-def extract_formula(audio,p,choice,*,search=True):
+def extract_formula(audio,p,choice,*,search=True,noise_compensation=False):
     frames,width=frame_audio(audio,p['n_bits']);spectrum=dct(frames,norm='ortho',axis=1)
+    # Optional receiver extension; candidate grid, residual and quantizer stay identical.
+    p=dict(p,_formula_noise_power=estimate_noise_power(spectrum) if noise_compensation else 0.)
     lo,hi,step=(Decimal(str(p[key])) for key in ('L1','L2','search_step'))
     grid=[float(lo+i*step) for i in range(int((hi-lo)//step)+1)] if search else [1.]
     best=None

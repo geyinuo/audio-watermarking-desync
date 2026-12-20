@@ -1,0 +1,27 @@
+{
+  "extension": true,
+  "seeds": [
+    711,
+    712
+  ],
+  "profiles": [
+    "N_literal",
+    "N_zero_bit0"
+  ],
+  "k": 0.23,
+  "inputs": {
+    "blues_025067.wav": "2fd51372fd319d0284e31e74006a89ed3a49b543f5bf65f5f97967cd52de557e",
+    "blues_118649.wav": "fff86cbe1c7cf688f5f2af6262c50ea969dae64e457fc0f88000d624f51d7581",
+    "classical_023150.wav": "ca28ceed2df5cad5aac2a48e5c54951ccb65edf55ab09c1b0f06d99ab59dfc73",
+    "classical_048400.wav": "0243c9d4b757ab327a7d908b931832a5dbed726aa03ed2e62c822d2eb820f77d",
+    "hip-hop_110086.wav": "ac7149697dc11b7abecd5b0852c173aa00dec041cfbaaae6ead77397c1837edb",
+    "hip-hop_130440.wav": "efd24e63834b5e2657f34b1530a5062ec717e60c4363cfc51cb3de6127fb6a24",
+    "jazz_006640.wav": "a3064cbc5d5cdd0f1a191f41d2f7ebc5350aa38451f62b7730be7f9f28bb6ce8",
+    "jazz_068342.wav": "082aaa009846495c47766cdc94bc4c0adc8d21c350ccc49cb1e6f64b842e212c",
+    "pop_108425.wav": "265bc714324f974c1cd6cd887b027d48df97a42e0f75b804742056429950ef64",
+    "pop_143085.wav": "fd0d36ebb3b027888b83212ad90e0f15261be308883f46d6a72e8148d9e393ff",
+    "rock_082509.wav": "0a693946f1d16a0105f9910dc1d786617f7d7a618af05b59070eeeabde9a8d9d",
+    "rock_132119.wav": "61e65c009cc502a074b6368f7750ce7fcc29c52b6dfd9c5b0819b5a4b0bb3496"
+  },
+  "note": "R5 receiver-only extension; no search rule changes. R4 existing PEAQ; R6 requires original length, single deletion. BER fractions."
+}

@@ -1,0 +1,39 @@
+{
+  "extension": true,
+  "seeds": [
+    711,
+    712
+  ],
+  "profiles": [
+    "N_literal",
+    "N_zero_bit0"
+  ],
+  "k": 0.23,
+  "inputs": {
+    "blues_025067_10s.wav": "4be4b6a75c318a1aa7d960f4ff0ad93a90eee0231ce76a7df1abd795c2f68946",
+    "blues_025067_120s.wav": "69e08e8b64d03f5a97092bfd50aae7bad6af2fefc494759ac4fe09ab9f27c3de",
+    "blues_025067_30s.wav": "c57e15594bd1b5c82811d609f6330692748ca50f121e43967518695636ce7edd",
+    "blues_025067_60s.wav": "4ded1a20d4e2030ca6f360a1c24f1a44e30ee07355360745e52bcb78ee575274",
+    "classical_048400_10s.wav": "c68cca4d505da459b366e220e2fb3451190f2f2f0e93f12ba9aae8c434243400",
+    "classical_048400_120s.wav": "599115eed7d043a26e3f4473cbd817ae14c8bbe583e73c54f4d1baeb89d7bb52",
+    "classical_048400_30s.wav": "5f50277942bb8a6c8ef95dbca6fdac2fe5992d234788deca1d326944380bf2d5",
+    "classical_048400_60s.wav": "ffa37e95ea1ecf80b516ec3a32158a7b92991b818efbc61123e38caa41a25f20",
+    "hip-hop_130440_10s.wav": "d3df251f327e933f9b0dde0f7190abde64d579785d0799bae8975021f2a516cc",
+    "hip-hop_130440_120s.wav": "dd4a2c0f92455fcd246ea16b623f9d00646a98c81d3316dd6e4228b755b80bb8",
+    "hip-hop_130440_30s.wav": "eb3c4bc20ae5a544308874d740391c0ce19b021d2a2641fdba977480864c9ef1",
+    "hip-hop_130440_60s.wav": "937d4623cb218f91b13418578c7cc23c8d7922b7c4355460809b42ee2312e87e",
+    "jazz_068342_10s.wav": "0dac251ca0df379d4bc7661534c4b88492d5db575020185bcbb46c204ad28ab0",
+    "jazz_068342_120s.wav": "c8416b761b1c8e733ae6d233898220eb2de9ab7a04e4404079920a7e2369fa5d",
+    "jazz_068342_30s.wav": "7bc3831272f5f543552e844c39aedd57e03eab87b862c835b379c94ad10e882f",
+    "jazz_068342_60s.wav": "7f76c3cb2acfff2780aadb055c5a5d41744c754e35d4842884f30188e27ea795",
+    "pop_143085_10s.wav": "327e9865469ff140c7160f24726168cec4e2c3669ebae8cf85da230ec91f5b12",
+    "pop_143085_120s.wav": "ef73ac51e22aa07ae7fb395134a731712b03dcb42171793ef64d9c434c04004c",
+    "pop_143085_30s.wav": "08601df4053cb095563eeb0dd2151ca86bded99fcd15d8048f4bcc9ffa5fbf99",
+    "pop_143085_60s.wav": "de9e0e61c7c5b4549ddd299261dc9d8b82e09e13424de533499727cd3bbe3067",
+    "rock_132119_10s.wav": "c2f24a466ea3fc7008ceaf0f35736fadf07a925289634c1e0320b29dbfd98c50",
+    "rock_132119_120s.wav": "471dae35e4ed370e12b24aa55a1daa9ac2d636a1c6c0645fdac4feafc183aeff",
+    "rock_132119_30s.wav": "96bb0440bc9f0cc8965117a7314cedb240cd367198d684a33841fd049eccc1c9",
+    "rock_132119_60s.wav": "a632081bc3cd7a2c54f545f5298689f0762e43d1abf922dba25a820837621ca4"
+  },
+  "note": "R5 receiver-only extension; no search rule changes. R4 existing PEAQ; R6 requires original length, single deletion. BER fractions."
+}

@@ -1,0 +1,17 @@
+profile,bps,attack,cases,failures,baseline_mean,compensated_mean,compensated_max,improved,worse
+N_literal,30,AWGN15,12,0,0.021296296296296296,0.0,0.0,4,0
+N_literal,30,AWGN20,12,0,0.0,0.0,0.0,0,0
+N_literal,30,AWGN25,12,0,0.0,0.0,0.0,0,0
+N_literal,30,NONE,12,0,0.0,0.0,0.0,0,0
+N_literal,40,AWGN15,12,0,0.003336113427856547,0.0,0.0,1,0
+N_literal,40,AWGN20,12,0,0.0,0.0,0.0,0,0
+N_literal,40,AWGN25,12,0,0.0,0.0,0.0,0,0
+N_literal,40,NONE,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,30,AWGN15,12,0,0.11612820829728505,0.0,0.0,8,0
+N_zero_bit0,30,AWGN20,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,30,AWGN25,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,30,NONE,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,40,AWGN15,12,0,0.08854601056435918,0.0,0.0,8,0
+N_zero_bit0,40,AWGN20,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,40,AWGN25,12,0,0.0,0.0,0.0,0,0
+N_zero_bit0,40,NONE,12,0,0.0,0.0,0.0,0,0
