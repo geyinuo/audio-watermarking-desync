@@ -86,6 +86,37 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 ![解释的鲁棒性-音质取舍](profile_tradeoff_20261220.png)
 
+## 512 锁下的 oracle 诊断（holdout）
+
+同一批 holdout（6 首，512 点锁定）上的 fixed / search / oracle（真实 L；TSM 为 1，PSM 为攻击倍率）——BER %：
+
+| 配置 / bps | 攻击 | fixed | search | oracle |
+|---|---|---:|---:|---:|
+| existing / 30 | TSM | 5.75 | 5.89 | 5.75 |
+| existing / 30 | PSM | 24.64 | 2.19 | 2.19 |
+| existing / 40 | TSM | 2.00 | 2.00 | 2.00 |
+| existing / 40 | PSM | 26.35 | 1.35 | 1.40 |
+| N_nearest / 30 | TSM | 12.19 | 12.86 | 12.19 |
+| N_nearest / 30 | PSM | 25.47 | 9.25 | 8.39 |
+| N_nearest / 40 | TSM | 7.92 | 11.19 | 7.92 |
+| N_nearest / 40 | PSM | 23.10 | 4.06 | 4.42 |
+| N_literal / 30 | TSM | 12.67 | 13.47 | 12.67 |
+| N_literal / 30 | PSM | 25.50 | 8.61 | 7.81 |
+| N_literal / 40 | TSM | 8.44 | 11.17 | 8.44 |
+| N_literal / 40 | PSM | 25.19 | 5.31 | 4.98 |
+| N_zero_bit0 / 30 | TSM | 12.75 | 13.28 | 12.75 |
+| N_zero_bit0 / 30 | PSM | 25.75 | 8.67 | 7.89 |
+| N_zero_bit0 / 40 | TSM | 8.06 | 11.33 | 8.06 |
+| N_zero_bit0 / 40 | PSM | 23.98 | 4.90 | 4.83 |
+
+**结论**
+
+- TSM：oracle 与 fixed 相同（真实 L = 1），且普遍低于 search —— 512 锁下 TSM 的搜索仍在挑错 L；对齐可以把它拉回到 fixed 附近（见 R3）。
+- PSM：search 已非常接近 oracle（差距 0–1.2 个百分点），说明 512 锁下频率定位已不是主要瓶颈；oracle 偶尔略差于 search（名义真实倍率并非严格最优）。
+- 因此 N_literal/N_zero 的剩余 BER 差距（40 bps PSM 约 5% vs 论文 3.2%）不能主要归因于搜索定位；更可能是攻击协议/数据/定义。existing 在 BER 上更接近甚至优于论文，但音质更差。
+
+数据：[oracle holdout](../results/oracle_holdout_512_20261220/oracle_conditions.csv)、[oracle other](../results/oracle_other_512_20261220/oracle_conditions.csv)。
+
 ## 建议的接收端组合（扩展）
 
 - TSM：对齐（需 `original_samples`）后搜索，可加先验 λ=0.02；
@@ -106,7 +137,8 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 ## 相关脚本
 
-- [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)
+- [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)、[oracle_conditions.py](../experiments/oracle_conditions.py)
+- [align_prior_probe.py](../experiments/align_prior_probe.py)、[prepare_condition_profiles.py](../experiments/prepare_condition_profiles.py)
 - [search_prior_formula.py](../experiments/search_prior_formula.py)、[search_prior_conditions.py](../experiments/search_prior_conditions.py)
 - [align_conditions_tsm.py](../experiments/align_conditions_tsm.py)、[align_metadata_check.py](../experiments/align_metadata_check.py)、[blind_alignment_probe.py](../experiments/blind_alignment_probe.py)
 - [native_optimization_20261220.png](native_optimization_20261220.png)
