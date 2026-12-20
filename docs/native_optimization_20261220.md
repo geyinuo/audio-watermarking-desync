@@ -1,0 +1,85 @@
+# 本轮优化结果（2026-12-20）：搜索对照、搜索先验、对齐验证
+
+本文记录 geyinuo 负责的 R1/R2/R3。所有结果都以「候选公式解释 + 接收端」为对象；论文原方法只有搜索（`lambda=0`），其余为扩展。数据：`results/native_formula_20261219`（FMA-medium 12 首 10 秒，k=0.23，seed=701，MATLAB 默认 TSM/PSM，4 倍率）；条件批次为 `results/native_conditions_20261219`（dev 6 首）与 `results/native_conditions_holdout_20261219`（独立 6 首）。BER 为百分比，每格 4 倍率均值；`normalized=True`。
+
+## R1：固定频段 vs 残差搜索 vs 已知正确缩放因子（诊断）
+
+同一批 384 条 case（4 种公式解释 × 2 速率 × 2 攻击 × 4 倍率）。`fixed` 是 L=1；`search` 是原文最小残差搜索；`oracle` 用攻击真实使用的 L（TSM 为 1，PSM 为攻击倍率）——仅诊断，不是盲方法。
+
+| 配置 / bps | 攻击 | fixed | search | oracle |
+|---|---:|---:|---:|---:|
+| N_literal / 30 | TSM | 22.76 | 30.37 | 22.76 |
+| N_literal / 30 | PSM | 31.42 | 27.62 | 18.65 |
+| N_literal / 40 | TSM | 32.43 | 39.18 | 32.43 |
+| N_literal / 40 | PSM | 39.65 | 37.31 | 31.48 |
+| N_nearest / 30 | TSM | 21.62 | 23.62 | 21.62 |
+| N_nearest / 30 | PSM | 29.86 | 19.76 | 17.08 |
+| N_nearest / 40 | TSM | 31.03 | 37.86 | 31.03 |
+| N_nearest / 40 | PSM | 38.15 | 38.20 | 30.35 |
+| N_zero_bit0 / 30 | TSM | 22.25 | 22.81 | 22.25 |
+| N_zero_bit0 / 30 | PSM | 30.47 | 18.85 | 17.83 |
+| N_zero_bit0 / 40 | TSM | 31.40 | 36.22 | 31.40 |
+| N_zero_bit0 / 40 | PSM | 38.52 | 38.56 | 31.03 |
+| existing / 30 | TSM | 13.22 | 13.31 | 13.22 |
+| existing / 30 | PSM | 27.85 | 8.72 | 8.47 |
+| existing / 40 | TSM | 17.26 | 23.75 | 17.26 |
+| existing / 40 | PSM | 37.78 | 23.75 | 16.41 |
+
+**结论**
+
+- **TSM 下搜索经常比固定频段差**（8 个 profile×bps 组合里 fixed 都不高于 search）；TSM 不改变音高，真实 L=1，搜索容易被相邻候选带偏。
+- **PSM 下搜索多数更好**（`existing` 最明显；N_literal/N_zero_bit0 改善较小）。
+- **oracle 仍到不了论文目标**：PSM 即使已知正确 L，N_literal/N_zero_bit0 的 BER 仍有 17–31%；说明剩余差距不仅是搜索定位，攻击协议/数据/定义同样有影响。
+- `normalized=True` 明显优于 `False`（例如 existing/30 PSM：8.72 vs 20.86），保留正文 Eq.(21) 的归一化。
+
+文件：[oracle_formula.csv](../results/oracle_formula_20261220/oracle_formula.csv)、[fixed_search.csv](../results/fixed_search_20261220/fixed_search.csv)。
+
+## R2：搜索先验 λ（惩罚 |log L|）
+
+在残差上加 `λ·|log L|`（残差按比特平均），λ=0 即原搜索，λ 越大越接近固定 L=1。
+
+| 数据 | λ=0 | λ=0.01 | λ=0.02 | λ=0.05 | λ=0.10 | λ=0.20 |
+|---|---:|---:|---:|---:|---:|---:|
+| dev 默认攻击 | 27.49 | 26.32 | 25.82 | **25.34** | 26.41 | 28.23 |
+| dev 条件批 | 16.47 | 16.00 | **15.75** | 16.21 | 17.17 | 19.28 |
+| holdout 条件批 | 18.55 | 17.84 | 17.70 | **17.56** | 18.40 | 20.81 |
+
+**结论**：小幅先验在 dev 与独立 holdout 上都降低了总 BER（dev 条件批最好 λ≈0.02，holdout 最好 λ≈0.05；差距很小）。TSM 的收益明显、PSM 基本持平或略差。**属于小幅改进（约 0.3–2.2 个百分点），不是突破**；大 λ 会显著伤害 PSM。
+
+文件：[prior_sweep.csv](../results/search_prior_20261220/prior_sweep.csv)、[dev 条件批](../results/search_prior_dev_20261220/prior_conditions.csv)、[holdout 条件批](../results/search_prior_holdout_20261220/prior_conditions.csv)。
+
+## R3：时长感知对齐的独立验证
+
+TSM 下把收到音频重采样回原采样网格并修正有效采样率（需要 `original_samples`），其余不变。50% 重叠的窗条件（512 点锁定）下收益最大。
+
+| 条件 | dev：baseline → aligned | holdout：baseline → aligned |
+|---|---:|---:|
+| fft512_lock0 | 27.21 → 24.63 | 29.78 → 27.87 |
+| fft256_lock0 | 24.35 → 23.81 | 26.97 → 25.64 |
+| fft512_lock1 | 8.24 → 4.70 | 12.31 → 7.38 |
+| fft1024_lock1 | 10.55 → 8.44 | 11.44 → 8.88 |
+
+**结论**：独立 holdout 上对齐同样降低了 TSM BER（512 锁 12.31→7.38，1024 锁 11.44→8.88），与实验 A 的长音频结果一致（120 秒 512 锁：N_literal/40 39.50→9.89 等）。这是**依赖原长度的扩展**。
+
+**元数据敏感性**（holdout 512 锁 TSM，n=48）：假设原长度比例 0.90/0.95/0.98/1.00/1.02/1.05/1.10 时，BER 为 7.00/8.87/9.57/7.38/9.19/8.89/9.32——**不单调**，真实值不是严格最优，但 ±10% 内对齐都还有收益。**盲估计试验**（用残差最小来选长度比例）只有 0/48 选对真实倍率，平均 BER 7.07 只是与对齐接近而非找到了正确尺度；因此**不能声称不需要元数据**。
+
+文件：[dev 对齐](../results/align_dev_20261220/alignment_conditions.csv)、[holdout 对齐](../results/align_holdout_20261220/alignment_conditions.csv)、[元数据检查](../results/align_metadata_20261220/metadata_check.csv)、[盲对齐](../results/blind_alignment_holdout_20261220/blind_alignment_summary.csv)、[实验 A 时长](../results/native_durations_20261219/alignment_tsm.csv)。
+
+## 建议的接收端组合（扩展）
+
+- TSM：对齐（需 `original_samples`）后搜索；
+- PSM：搜索（可加小先验 λ≈0.02–0.05）；
+- 复现基线始终保留为“无先验、无对齐”的原搜索，报告里分开列。
+
+## 相关脚本
+
+- [compare_fixed_search_formula.py](../experiments/compare_fixed_search_formula.py)、[compare_oracle_formula.py](../experiments/compare_oracle_formula.py)
+- [search_prior_formula.py](../experiments/search_prior_formula.py)、[search_prior_conditions.py](../experiments/search_prior_conditions.py)
+- [align_conditions_tsm.py](../experiments/align_conditions_tsm.py)、[align_metadata_check.py](../experiments/align_metadata_check.py)、[blind_alignment_probe.py](../experiments/blind_alignment_probe.py)
+- [native_optimization_20261220.png](native_optimization_20261220.png)
+
+## 需要注意
+
+- 所有“改进”都是**接收端扩展**，不是论文原方法；参数 λ 有 dev/holdout 依赖，不能当作通用最优。
+- oracle 是诊断用的额外信息，不能计入正式成绩。
+- 这些结果基于 12/6 首 FMA 替代曲、单 seed；不是作者数据，不能声称完整复现。
