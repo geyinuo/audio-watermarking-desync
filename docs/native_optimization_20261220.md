@@ -66,10 +66,29 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 文件：[dev 对齐](../results/align_dev_20261220/alignment_conditions.csv)、[holdout 对齐](../results/align_holdout_20261220/alignment_conditions.csv)、[元数据检查](../results/align_metadata_20261220/metadata_check.csv)、[盲对齐](../results/blind_alignment_holdout_20261220/blind_alignment_summary.csv)、[实验 A 时长](../results/native_durations_20261219/alignment_tsm.csv)。
 
+## 补充：existing / N_nearest 在 512 锁下的结果（鲁棒性与音质的取舍）
+
+为检验「2N 映射 + nearest 量化」（`existing`）与 N 映射的差别，新跑了一批 `results/conditions_other_profiles_20261220`：FMA-medium 全部 12 首 10 秒、`existing` 与 `N_nearest`、512 点锁定、TSM/PSM × 4 倍率 = 192 条（seed 701，λ=0 原搜索）。下表是 holdout（每体裁第二首的 6 首）的结果，BER % 为 TSM / PSM：
+
+| 配置 | 30 bps | 40 bps | ODG 30 / 40 |
+|---|---:|---:|---:|
+| existing（2N/nearest） | 5.89 / 2.19 | **2.00 / 1.35** | −3.008 / −1.176 |
+| N_nearest | 12.86 / 9.25 | 11.19 / 4.06 | −1.088 / −0.208 |
+| N_literal | 13.47 / 8.61 | 11.17 / 5.31 | −1.662 / −0.404 |
+| N_zero_bit0 | 13.28 / 8.67 | 11.33 / 4.90 | −1.303 / −0.307 |
+
+- **existing 的 BER 明显最好**：holdout 40 bps 的 TSM/PSM 2.00/1.35，与论文 1.99/3.22 相比接近或更低；30 bps 为 5.89/2.19。
+- 再加对齐（TSM，需原长度）：holdout existing 30 bps TSM 5.89→1.92、40 bps 2.00→0.73。
+- **但 ODG 反过来**：existing 的 ODG 比 N_literal/N_zero 更差（30 bps −3.0，40 bps −1.18）；N_literal/N_zero 的 40 bps ODG 在 −0.4 ~ −0.3（好于论文 −0.81），但 BER 高得多。论文要求的「音质 −0.75/−0.81 + BER 1.9–3.2%」**没有一套配置能同时满足**。
+- 这说明：**公式解释（2N vs N、量化分支）是「鲁棒性 vs 音质」的核心权衡**；现有数据无法确定作者用的是哪一套。
+
+数据：[other profiles](../results/conditions_other_profiles_20261220/prior_conditions.csv)、[other profiles 对齐](../results/align_other_profiles_20261220/alignment_conditions.csv)。
+
 ## 建议的接收端组合（扩展）
 
 - TSM：对齐（需 `original_samples`）后搜索，可加先验 λ=0.02；
 - PSM：搜索，可加先验 λ=0.02；
+- 若以 BER 为优先，现有最好的解释是 `existing`（2N/nearest）：holdout 512 锁下 40 bps TSM/PSM = 2.00/1.35，加对齐后 TSM 0.73；若以 ODG 为优先，则 `N_literal`/`N_zero_bit0` 更好（40 bps holdout ODG −0.40/−0.31），但 BER 高得多。**目前没有一套同时满足两者的配置。**
 - 复现基线始终保留为“无先验、无对齐”的原搜索，报告里分开列。
 
 组合效果（holdout，`fft512_lock1`；TSM = 对齐 + 先验 0.02，PSM = 先验 0.02；BER %）：
