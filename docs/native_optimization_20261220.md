@@ -84,6 +84,8 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 数据：[other profiles](../results/conditions_other_profiles_20261220/prior_conditions.csv)、[other profiles 对齐](../results/align_other_profiles_20261220/alignment_conditions.csv)。
 
+![解释的鲁棒性-音质取舍](profile_tradeoff_20261220.png)
+
 ## 建议的接收端组合（扩展）
 
 - TSM：对齐（需 `original_samples`）后搜索，可加先验 λ=0.02；
