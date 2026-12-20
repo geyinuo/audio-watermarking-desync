@@ -1,0 +1,248 @@
+{
+  "cases": 24,
+  "max_waveform_error": 5.273559366969494e-16,
+  "max_gamma_error": 4.440892098500626e-16,
+  "clean_ber": 0.0,
+  "interpretations": [
+    {
+      "gamma": 0.07226368185105174,
+      "negative_targets": 0,
+      "zero_cells": 8,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 0.07226368185105174,
+      "negative_targets": 3,
+      "zero_cells": 8,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 0.07226368185105174,
+      "negative_targets": 0,
+      "zero_cells": 8,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 2.8905472740420697,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 2.8905472740420697,
+      "negative_targets": 21,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 2.8905472740420697,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 0.07700582179014577,
+      "negative_targets": 0,
+      "zero_cells": 9,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 0.07700582179014577,
+      "negative_targets": 3,
+      "zero_cells": 9,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 0.07700582179014577,
+      "negative_targets": 0,
+      "zero_cells": 9,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 3.0802328716058307,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 3.0802328716058307,
+      "negative_targets": 21,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 3.0802328716058307,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 0.04654923159201594,
+      "negative_targets": 0,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 0.04654923159201594,
+      "negative_targets": 1,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 0.04654923159201594,
+      "negative_targets": 0,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "mean",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 1.8619692636806378,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 1.8619692636806378,
+      "negative_targets": 21,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 1.8619692636806378,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "python",
+      "step": "sum",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 0.05205523002808597,
+      "negative_targets": 0,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 0.05205523002808597,
+      "negative_targets": 1,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 0.05205523002808597,
+      "negative_targets": 0,
+      "zero_cells": 1,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "mean",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    },
+    {
+      "gamma": 2.082209201123439,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "nearest",
+      "normalized": true
+    },
+    {
+      "gamma": 2.082209201123439,
+      "negative_targets": 21,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "literal",
+      "normalized": true
+    },
+    {
+      "gamma": 2.082209201123439,
+      "negative_targets": 0,
+      "zero_cells": 40,
+      "mapping": "2N",
+      "endpoints": "matlab",
+      "step": "sum",
+      "quantizer": "zero_bit0",
+      "normalized": true
+    }
+  ]
+}

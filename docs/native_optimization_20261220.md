@@ -33,7 +33,7 @@
 - `normalized=True` 明显优于 `False`（例如 existing/30 PSM：8.72 vs 20.86），保留正文 Eq.(21) 的归一化。
 - **交叉验证**：用搭档实现的 `experiments/fixed_search.py` 在同一数据上重跑，384 对 fixed/search 结果与本节完全一致（最大差 0）。
 
-文件：[oracle_formula.csv](../results/oracle_formula_20261220/oracle_formula.csv)、[fixed_search.csv](../results/fixed_search_20261220/fixed_search.csv)。
+文件：[oracle_formula.csv](results_summary/oracle_formula_20261220/oracle_formula.csv)、[fixed_search.csv](results_summary/fixed_search_20261220/fixed_search.csv)。
 
 ## R2：搜索先验 λ（惩罚 |log L|）
 
@@ -47,7 +47,7 @@
 
 **结论**：小幅先验在 dev 与独立 holdout 上都降低了总 BER（dev 条件批最好 λ≈0.02，holdout 最好 λ≈0.05；差距很小）。TSM 的收益明显、PSM 基本持平或略差。**属于小幅改进（约 0.3–2.2 个百分点），不是突破**；大 λ 会显著伤害 PSM。
 
-文件：[prior_sweep.csv](../results/search_prior_20261220/prior_sweep.csv)、[dev 条件批](../results/search_prior_dev_20261220/prior_conditions.csv)、[holdout 条件批](../results/search_prior_holdout_20261220/prior_conditions.csv)。
+文件：[prior_sweep.csv](results_summary/search_prior_20261220/prior_sweep.csv)、[dev 条件批](results_summary/search_prior_dev_20261220/prior_conditions.csv)、[holdout 条件批](results_summary/search_prior_holdout_20261220/prior_conditions.csv)。
 
 ## R3：时长感知对齐的独立验证
 
@@ -64,7 +64,7 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 
 **元数据敏感性**（holdout 512 锁 TSM，n=48）：假设原长度比例 0.90/0.95/0.98/1.00/1.02/1.05/1.10 时，BER 为 7.00/8.87/9.57/7.38/9.19/8.89/9.32——**不单调**，真实值不是严格最优，但 ±10% 内对齐都还有收益。**盲估计试验**（用残差最小来选长度比例）只有 0/48 选对真实倍率，平均 BER 7.07 只是与对齐接近而非找到了正确尺度；因此**不能声称不需要元数据**。
 
-文件：[dev 对齐](../results/align_dev_20261220/alignment_conditions.csv)、[holdout 对齐](../results/align_holdout_20261220/alignment_conditions.csv)、[元数据检查](../results/align_metadata_20261220/metadata_check.csv)、[盲对齐](../results/blind_alignment_holdout_20261220/blind_alignment_summary.csv)、[实验 A 时长](../results/native_durations_20261219/alignment_tsm.csv)。
+文件：[dev 对齐](results_summary/align_dev_20261220/alignment_conditions.csv)、[holdout 对齐](results_summary/align_holdout_20261220/alignment_conditions.csv)、[元数据检查](results_summary/align_metadata_20261220/metadata_check.csv)、[盲对齐](results_summary/blind_alignment_holdout_20261220/blind_alignment_summary.csv)、[实验 A 时长](results_summary/native_durations_20261219/alignment_tsm.csv)。
 
 ## 补充：existing / N_nearest 在 512 锁下的结果（鲁棒性与音质的取舍）
 
@@ -82,7 +82,7 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 - **但 ODG 反过来**：existing 的 ODG 比 N_literal/N_zero 更差（30 bps −3.0，40 bps −1.18）；N_literal/N_zero 的 40 bps ODG 在 −0.4 ~ −0.3（好于论文 −0.81），但 BER 高得多。论文要求的「音质 −0.75/−0.81 + BER 1.9–3.2%」**没有一套配置能同时满足**。
 - 这说明：**公式解释（2N vs N、量化分支）是「鲁棒性 vs 音质」的核心权衡**；现有数据无法确定作者用的是哪一套。
 
-数据：[other profiles](../results/conditions_other_profiles_20261220/prior_conditions.csv)、[other profiles 对齐](../results/align_other_profiles_20261220/alignment_conditions.csv)。
+数据：[other profiles](results_summary/conditions_other_profiles_20261220/prior_conditions.csv)、[other profiles 对齐](results_summary/align_other_profiles_20261220/alignment_conditions.csv)。
 
 ![解释的鲁棒性-音质取舍](profile_tradeoff_20261220.png)
 
@@ -115,7 +115,7 @@ TSM 下把收到音频重采样回原采样网格并修正有效采样率（需�
 - PSM：search 已非常接近 oracle（差距 0–1.2 个百分点），说明 512 锁下频率定位已不是主要瓶颈；oracle 偶尔略差于 search（名义真实倍率并非严格最优）。
 - 因此 N_literal/N_zero 的剩余 BER 差距（40 bps PSM 约 5% vs 论文 3.2%）不能主要归因于搜索定位；更可能是攻击协议/数据/定义。existing 在 BER 上更接近甚至优于论文，但音质更差。
 
-数据：[oracle holdout](../results/oracle_holdout_512_20261220/oracle_conditions.csv)、[oracle other](../results/oracle_other_512_20261220/oracle_conditions.csv)。
+数据：[oracle holdout](results_summary/oracle_holdout_512_20261220/oracle_conditions.csv)、[oracle other](results_summary/oracle_other_512_20261220/oracle_conditions.csv)。
 
 ## 对齐后再固定频段（TSM，holdout 512 锁）
 
@@ -134,7 +134,7 @@ TSM 保音高，真实 L=1；对齐后可以直接用固定频段解码（search
 
 **结论**：对齐+fixed 不是统一更好：N_literal 40 改善明显（8.40→5.42），N_literal 30、N_nearest 30 小幅改善；existing、N_zero 40、N_nearest 40 略差。对齐后 search 已接近名义真值，搜索仍可能利用攻击窗/相位效应找到比 L=1 更好的候选；因此不能简单把 TSM 解码改成 fixed。报告里两种都列。
 
-数据：[aligned fixed holdout](../results/aligned_fixed_holdout_20261220/aligned_fixed.csv)、[aligned fixed other](../results/aligned_fixed_other_20261220/aligned_fixed.csv)。
+数据：[aligned fixed holdout](results_summary/aligned_fixed_holdout_20261220/aligned_fixed.csv)、[aligned fixed other](results_summary/aligned_fixed_other_20261220/aligned_fixed.csv)。
 
 ## 时长泛化（existing 2N/nearest，512 锁）
 
@@ -149,7 +149,7 @@ TSM 保音高，真实 L=1；对齐后可以直接用固定频段解码（search
 
 **结论**：existing 的 TSM 基线同样随长度严重恶化（30 bps 4.28→33.04；40 bps 4.75→42.54），对齐把它拉回到 1.5–8.5%；PSM 在各时长保持稳定（1.6–9.3%）。30 bps 对齐后接近或优于论文目标（1.94/2.65），40 bps 仍高于论文（1.99/3.22），尤其 PSM 约 5.6–9.3%。
 
-数据：[decoded.csv](../results/durations_existing_20261220/decoded.csv)。
+数据：[decoded.csv](results_summary/durations_existing_20261220/decoded.csv)。
 
 ## 建议的接收端组合（扩展）
 
