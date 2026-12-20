@@ -28,8 +28,8 @@ def compare(source, rate, seed):
             result = recover_crop(cropped, p, round(n * p["fs"] / rate))
         except AmbiguousSplice:
             result = None
-        recovered = baseline if result is None else result["bits"]
         valid = np.ones(n, dtype=bool) if result is None else result["valid"]
+        recovered = baseline if result is None else np.where(valid, result["bits"], 0)
         yield dict(source=Path(source).name, bps=rate, seed=seed, fraction=fraction,
                    baseline=np.mean(bits != baseline), compensated=np.mean(bits != recovered),
                    erased=1-valid.mean(), retained_ber=np.mean(bits[valid] != recovered[valid]),

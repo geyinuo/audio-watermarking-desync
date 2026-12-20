@@ -164,7 +164,8 @@ def process(stream, raw):
             erased = payload.count("?")
             kept_errors = sum(a != b and b != "?" for a, b in zip(report["reference"], payload))
             # Fill the encrypted gap with zero only for full-length scoring.
-            count = int(np.count_nonzero(bits != variant["bits"]))
+            filled = np.where(variant["valid"], variant["bits"], 0)
+            count = int(np.count_nonzero(bits != filled))
             report["comparison"] = dict(method="裁剪对齐（补零）", errors=count, ber=count/n,
                                         extracted=payload, errors_saved=errors-count,
                                         original_samples=len(host), erased=erased,

@@ -1,0 +1,13 @@
+source,index,error,odg,self_odg,k,bps,seed,profile
+blues_025067_10s.wav,1,,-2.197,0.212,0.23,30,711,N_zero_bit0
+blues_025067_10s.wav,2,,-1.963,0.212,0.18,30,711,N_zero_bit0
+classical_048400_10s.wav,3,,-3.71,0.194,0.23,30,711,N_zero_bit0
+classical_048400_10s.wav,4,,-3.54,0.194,0.18,30,711,N_zero_bit0
+hip-hop_130440_10s.wav,5,,-2.79,0.213,0.23,30,711,N_zero_bit0
+hip-hop_130440_10s.wav,6,,-2.444,0.213,0.18,30,711,N_zero_bit0
+jazz_068342_10s.wav,7,,-3.777,0.211,0.23,40,711,N_zero_bit0
+jazz_068342_10s.wav,8,,-3.733,0.211,0.18,40,711,N_zero_bit0
+pop_143085_10s.wav,9,,-2.578,0.201,0.23,40,711,N_zero_bit0
+pop_143085_10s.wav,10,,-2.313,0.201,0.18,40,711,N_zero_bit0
+rock_132119_10s.wav,11,,-3.198,0.213,0.23,40,711,N_zero_bit0
+rock_132119_10s.wav,12,,-2.313,0.213,0.18,40,711,N_zero_bit0
