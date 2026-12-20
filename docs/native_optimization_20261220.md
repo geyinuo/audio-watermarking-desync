@@ -31,6 +31,7 @@
 - **PSM 下搜索多数更好**（`existing` 最明显；N_literal/N_zero_bit0 改善较小）。
 - **oracle 仍到不了论文目标**：PSM 即使已知正确 L，N_literal/N_zero_bit0 的 BER 仍有 17–31%；说明剩余差距不仅是搜索定位，攻击协议/数据/定义同样有影响。
 - `normalized=True` 明显优于 `False`（例如 existing/30 PSM：8.72 vs 20.86），保留正文 Eq.(21) 的归一化。
+- **交叉验证**：用搭档实现的 `experiments/fixed_search.py` 在同一数据上重跑，384 对 fixed/search 结果与本节完全一致（最大差 0）。
 
 文件：[oracle_formula.csv](../results/oracle_formula_20261220/oracle_formula.csv)、[fixed_search.csv](../results/fixed_search_20261220/fixed_search.csv)。
 
