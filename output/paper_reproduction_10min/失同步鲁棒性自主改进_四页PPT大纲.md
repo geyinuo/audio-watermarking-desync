@@ -52,7 +52,7 @@ $$b_i=\operatorname{round}\left(\frac{iM}{L}\right).$$
 
 **讲稿**：“原文根据比特数重新分帧。我们发现固定整数帧宽会让边界误差累积，提出逐边界取整并对同一攻击文件复测。30 bps 长音频效果显著，但 40 bps 反而退化，这让我们进一步检查嵌入端的分帧规则。”
 
-数据：[分帧配对实验](../../results/rounded_frames_20261221/summary.csv)。
+数据：[分帧配对实验](../../docs/reproduction_20261221/rounded_frames_20261221/summary.csv)。
 
 ## 第 2 页｜TSM：发现 40 bps 未嵌入尾部失配
 
@@ -101,7 +101,7 @@ $$M_e=\operatorname{round}\left(M'\frac{E}{\widetilde M}\right).$$
 
 **讲稿**：“我们比较两个嵌入速率，发现 40 bps 的理论帧宽有半个采样点，原文向下取整会留下未嵌入的尾部。将这部分排除后，再逐边界取整，120 秒的 BER 由 41.77% 降至 9.89%，接近使用原长度辅助对齐的结果。”
 
-数据：[尾部修正对照](../../results/tail_corrected_frames_20261221/summary.csv)。
+数据：[尾部修正对照](../../docs/reproduction_20261221/tail_corrected_frames_20261221/summary.csv)。
 
 ## 第 3 页｜PSM：分析频带定位后的剩余误码
 
@@ -144,7 +144,7 @@ $$\Gamma_{\mathrm{corrected}}=\frac{b}{a}\widehat\Gamma.$$
 
 **讲稿**：“我们进一步发现，固定正确的理论频带后，PSM 仍有误码。由于低频负责计算步长，中频承担实际水印，两者受到攻击的程度可能不同。我们通过真实变化比例进行诊断，发现补偿可继续降低 BER，因此开展无需真值的联合搜索和局部补偿。”
 
-数据：[残差与频带诊断](../../results/residual_diagnosis_20261221/summary.csv)、[特征比例配对实验](../../results/feature_ratio_condition_20261221/cases.csv)。
+数据：[残差与频带诊断](../../docs/reproduction_20261221/residual_diagnosis_20261221/summary.csv)、[特征比例配对实验](../../docs/reproduction_20261221/feature_ratio_condition_20261221/cases.csv)。
 
 ## 第 4 页｜联合接收端优化与最终效果
 
@@ -187,6 +187,6 @@ $$\Gamma_{\mathrm{corrected}}=\frac{b}{a}\widehat\Gamma.$$
 
 **讲稿**：“最后我们把已验证的接收端改进组合起来。在完整多时长测试中，TSM 两档速率的 BER 分别降至 3.85% 和 9.92%；PSM 分别降至 3.02% 和 8.24%。独立短音频留出组也取得了较好效果。40 bps 长音频仍有差距，但我们已完成了从问题发现到定量诊断再到方法验证的完整研究过程。”
 
-数据：[TSM 联合结果](../../results/tsm_joint_blind_20261221/summary.csv)、[PSM 整体补偿](../../results/psm_blind_20261221/summary.csv)、[PSM 局部补偿](../../results/psm_local_compensation_20261221/summary.csv)。
+数据：[TSM 联合结果](../../docs/reproduction_20261221/tsm_joint_blind_20261221/summary.csv)、[PSM 整体补偿](../../docs/reproduction_20261221/psm_blind_20261221/summary.csv)、[PSM 局部补偿](../../docs/reproduction_20261221/psm_local_compensation_20261221/summary.csv)。
 
 更详细的公式、实验条件和研究历程见[改进 QIM 与残差引导搜索讲解](改进QIM与残差引导搜索讲解.md)第七、八节。

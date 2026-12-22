@@ -224,7 +224,7 @@ y[n]=x_w[n]+\varepsilon[n],\quad\varepsilon[n]\sim\mathcal N(0,\sigma^2).$$
 
 每格为三首留出音乐×四个攻击倍率的等权均值。即使固定参考频带或挑选 BER 最低的候选位置，错误依然存在。因此进一步检查三个因素：**整数分帧累积误差、未嵌入尾部导致的帧网格失配，以及低/中频特征相对变化造成的量化步长和判决误差。**理论频带由理想攻击语义确定，实际频谱可能有局部偏移。
 
-数据：[逐组诊断](../../results/residual_diagnosis_20261221/summary.csv)、[残差曲线数据](../../results/residual_diagnosis_20261221/curves.csv)、[逐帧错误](../../results/residual_diagnosis_20261221/frames.csv)。
+数据：[逐组诊断](../../docs/reproduction_20261221/residual_diagnosis_20261221/summary.csv)、[残差曲线数据](../../docs/reproduction_20261221/residual_diagnosis_20261221/curves.csv)、[逐帧错误](../../docs/reproduction_20261221/residual_diagnosis_20261221/frames.csv)。
 
 ### 7.3 第三层改进一：消除整数分帧的累积误差
 
@@ -249,7 +249,7 @@ $$b_i=\left\lfloor\frac{iM}{L}+\frac12\right\rfloor,\qquad i=0,1,\ldots,L.$$
 | 40 | 60 s | 31.535% | 34.292% | 12.670% |
 | 40 | 120 s | 39.498% | **41.773%** | 9.889% |
 
-30 bps 的 BER 大幅下降，40 bps 却没有改善。这个反常结果推动了下一轮研究。数据与代码：[结果](../../results/rounded_frames_20261221/summary.csv)、[实验脚本](../../experiments/compare_rounded_frames.py)。
+30 bps 的 BER 大幅下降，40 bps 却没有改善。这个反常结果推动了下一轮研究。数据与代码：[结果](../../docs/reproduction_20261221/rounded_frames_20261221/summary.csv)、[实验脚本](../../experiments/compare_rounded_frames.py)。
 
 ### 7.4 第三层改进二：推算并排除未嵌入尾部
 
@@ -276,7 +276,7 @@ $$M_e=\operatorname{round}\left(M\frac{E}{\widetilde L_w}\right).$$
 
 40 bps、120 秒由直接逐边界取整的 41.773% 降至 9.892%，与原长度辅助对齐的 9.889% 接近。数据支持尾部失配是该批长音频的重要误差来源。该方法将原长度从需额外提供的参数转化为可推算参数，仍受嵌入位数取整、局部时间扰动等因素限制。
 
-数据与代码：[结果](../../results/tail_corrected_frames_20261221/summary.csv)、[实验脚本](../../experiments/compare_tail_corrected_frames.py)。
+数据与代码：[结果](../../docs/reproduction_20261221/tail_corrected_frames_20261221/summary.csv)、[实验脚本](../../experiments/compare_tail_corrected_frames.py)。
 
 ### 7.5 第三层改进三：低/中频变化比例与量化步长补偿
 
@@ -304,7 +304,7 @@ $$\Gamma_{\rm corrected}=c\widehat\Gamma,\qquad c=\frac{b}{a}.$$
 $$c^*=\arg\min_{c\in[0.85,1.15]}\left\{
 \frac1L\sum_i\left|\operatorname{mod}\left(\frac{m_i'}{c\widehat\Gamma},\frac12\right)-\frac14\right|+0.08|\log c|\right\}.$$
 
-网格取 61 个等间隔候选，正则项让估计靠近低频给出的初始值。该规则只依赖接收特征，无需知道正确比特。另试以开发组学习的比例为正则中心，留出组收益有限且部分条件退化。数据：[接收端误差诊断](../../results/receiver_distortion_holdout_20261221/summary.csv)、[比例与补偿对照](../../results/feature_ratio_condition_20261221/cases.csv)、[逐帧特征](../../results/feature_ratio_condition_20261221/frames.csv)、[比例实验脚本](../../experiments/measure_feature_scaling.py)。
+网格取 61 个等间隔候选，正则项让估计靠近低频给出的初始值。该规则只依赖接收特征，无需知道正确比特。另试以开发组学习的比例为正则中心，留出组收益有限且部分条件退化。数据：[接收端误差诊断](../../docs/reproduction_20261221/receiver_distortion_holdout_20261221/summary.csv)、[比例与补偿对照](../../docs/reproduction_20261221/feature_ratio_condition_20261221/cases.csv)、[逐帧特征](../../docs/reproduction_20261221/feature_ratio_condition_20261221/frames.csv)、[比例实验脚本](../../experiments/measure_feature_scaling.py)。
 
 ### 7.6 联合补偿：在独立留出组接近原文的 TSM 结果
 
@@ -323,7 +323,7 @@ $$c^*=\arg\min_{c\in[0.85,1.15]}\left\{
 | 30 | 10 s 留出组 | 8.528% | 8.000% | **5.861%** |
 | 40 | 10 s 留出组 | 8.396% | 7.646% | **2.375%** |
 
-每格 12 条记录（三种体裁×四个倍率）；原文 TSM 按表 III 汇总的参考值为 30 bps 约 1.94%、40 bps 约 1.99%，因数据和攻击协议有差异，只用于水平参考。40 bps 留出组从分帧修正后的 8.396% 降至 2.375%，明显接近原文参考。不过，40 bps 长音频仍有约 9%–13% 误码，部分设置下联合校准出现退化；此联合接收器假定攻击类型为 TSM，尚未验证未知攻击类型与更广泛协议，也尚未在该联合配置下重新完成音质联合评价。数据与代码：[实测对照](../../results/tsm_joint_blind_20261221/summary.csv)、[联合接收端脚本](../../experiments/compare_tsm_joint_blind.py)。
+每格 12 条记录（三种体裁×四个倍率）；原文 TSM 按表 III 汇总的参考值为 30 bps 约 1.94%、40 bps 约 1.99%，因数据和攻击协议有差异，只用于水平参考。40 bps 留出组从分帧修正后的 8.396% 降至 2.375%，明显接近原文参考。不过，40 bps 长音频仍有约 9%–13% 误码，部分设置下联合校准出现退化；此联合接收器假定攻击类型为 TSM，尚未验证未知攻击类型与更广泛协议，也尚未在该联合配置下重新完成音质联合评价。数据与代码：[实测对照](../../docs/reproduction_20261221/tsm_joint_blind_20261221/summary.csv)、[联合接收端脚本](../../experiments/compare_tsm_joint_blind.py)。
 
 ### 7.7 汇报建议：三层研究工作一页呈现
 
@@ -368,7 +368,7 @@ TSM 的主要突破来自重新分帧和修正未嵌入尾部。为了验证这�
 | Pop | **0.187** | **0.156** | **0.110** | 1.009 / 1.006 / 0.996 |
 | Rock | 0.064 | 0.067 | 0.068 | 0.984 / 0.991 / 1.001 |
 
-流行乐片段的归一化特征偏差随时长改变，与 BER 变化方向一致；其相对平均比例虽接近 1，局部特征仍可能偏离量化点。爵士还存在较高的低特征量化区间占比，具体因果贡献需独立对照。由于时长不同的片段内容和全局步长也不同，不能把上述现象解释为长度自身的单一因果作用。诊断数据：[分块误差](../../results/psm_local_diagnostic_20261221/blocks.csv)、[逐条盲提取及理论频带辅助对照](../../results/psm_blind_20261221/summary.csv)。
+流行乐片段的归一化特征偏差随时长改变，与 BER 变化方向一致；其相对平均比例虽接近 1，局部特征仍可能偏离量化点。爵士还存在较高的低特征量化区间占比，具体因果贡献需独立对照。由于时长不同的片段内容和全局步长也不同，不能把上述现象解释为长度自身的单一因果作用。诊断数据：[分块误差](../../docs/reproduction_20261221/psm_local_diagnostic_20261221/blocks.csv)、[逐条盲提取及理论频带辅助对照](../../docs/reproduction_20261221/psm_blind_20261221/summary.csv)。
 
 ### 8.3 第一轮接收端补偿：联合搜索与整体帧偏移
 
@@ -414,7 +414,7 @@ TSM 的主要突破来自重新分帧和修正未嵌入尾部。为了验证这�
 | **全部时长** | **10.718%** | **8.841%** | 8.413% | 8.423% | **8.235%** | 8.248% |
 | **独立10秒留出组** | **5.312%** | **3.125%** | 2.771% | 2.688% | **2.646%** | 2.729% |
 
-局部偏移的完整多时长平均为 8.235%，短音频独立留出组为 2.646%。该方法在全部时长的聚合指标上有收益，10 秒开发样本仍有退化。第二轮只针对 40 bps 运行，所以 30 bps 仍报告上一轮整体偏移 3.020%。两速率使用不同版本的接收端策略，尚需在共同预设策略和新的长音频独立曲目上验证。代码与结果：[局部补偿脚本](../../experiments/compare_psm_local_compensation.py)、[局部补偿逐组结果](../../results/psm_local_compensation_20261221/summary.csv)。
+局部偏移的完整多时长平均为 8.235%，短音频独立留出组为 2.646%。该方法在全部时长的聚合指标上有收益，10 秒开发样本仍有退化。第二轮只针对 40 bps 运行，所以 30 bps 仍报告上一轮整体偏移 3.020%。两速率使用不同版本的接收端策略，尚需在共同预设策略和新的长音频独立曲目上验证。代码与结果：[局部补偿脚本](../../experiments/compare_psm_local_compensation.py)、[局部补偿逐组结果](../../docs/reproduction_20261221/psm_local_compensation_20261221/summary.csv)。
 
 ### 8.5 实验二最终结果汇总（PPT 推荐主表）
 
@@ -431,4 +431,4 @@ TSM 结果采用第七节联合方法，已知攻击类别为 TSM。PSM 30 bps �
 
 可另外展示同一独立 10 秒留出组的改进亮点：40 bps TSM 2.375%、40 bps PSM 2.646%。采用这两个相对较低的数字说明短音频泛化收益，同时使用上方完整多时长汇总报告目前实际水平。联合配置还需补充同条件 SNR/ODG 评估和独立长音频泛化实验。
 
-主表数据入口：[TSM 联合结果](../../results/tsm_joint_blind_20261221/summary.csv)、[PSM 第一轮结果](../../results/psm_blind_20261221/summary.csv)、[PSM 第二轮结果](../../results/psm_local_compensation_20261221/summary.csv)、[JIT 完整多时长记录](../../results/formula_common_durations_20261219.csv)、[CRP 恢复实验汇总](../../docs/receiver_tasks_20261220/crop_summary.csv)。
+主表数据入口：[TSM 联合结果](../../docs/reproduction_20261221/tsm_joint_blind_20261221/summary.csv)、[PSM 第一轮结果](../../docs/reproduction_20261221/psm_blind_20261221/summary.csv)、[PSM 第二轮结果](../../docs/reproduction_20261221/psm_local_compensation_20261221/summary.csv)、[JIT 完整多时长记录](../../results/formula_common_durations_20261219.csv)、[CRP 恢复实验汇总](../../docs/receiver_tasks_20261220/crop_summary.csv)。
