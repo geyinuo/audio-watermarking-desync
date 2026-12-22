@@ -76,7 +76,8 @@ def prepare(args):
         host=load_wav(path,44100);genre=path.stem.split('_')[0]
         rate=30 if genre in ('blues','classical','hip-hop') else 40
         bits=encrypt(np.random.default_rng(args.seed).integers(0,2,round(len(host)*rate/44100)))
-        configs=([('nearest',.23),('nearest',.18),('weighted',.23),('weighted',.18)] if args.weighted else ([('literal',.23),('zero_bit0',.23),('zero_bit0',.12)] if args.local else CONFIGS))
+        strengths=getattr(args,'strengths',None)
+        configs=([('weighted',k) for k in strengths] if strengths else [('nearest',.23),('nearest',.18),('weighted',.23),('weighted',.18)]) if args.weighted else ([('literal',.23),('zero_bit0',.23),('zero_bit0',.12)] if args.local else CONFIGS)
         for mode,k in configs:
             p=dict(PARAMS,n_bits=len(bits),k=k);choice=Interpretation(mapping='N',endpoints='matlab',quantizer='nearest' if mode=='weighted' else mode)
             marked,meta=local_embed(host,bits,p,choice,rate) if args.local else embed_formula(host,bits,p,choice)
@@ -156,5 +157,6 @@ if __name__=='__main__':
     ap.add_argument('--output',type=Path,required=True);ap.add_argument('--seed',type=int,default=721)
     ap.add_argument('--local',action='store_true',help='Extension: Gamma independently computed per nominal second')
     ap.add_argument('--weighted',action='store_true',help='Nearest vs weighted norm-preserving reconstruction')
+    ap.add_argument('--strengths',type=float,nargs='+',help='Explicit weighted embedding strength sweep')
     ap.add_argument('--wav',type=Path,nargs='*');args=ap.parse_args()
     (prepare if args.mode=='prepare' else collect)(args)
