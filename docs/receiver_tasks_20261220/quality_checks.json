@@ -1,0 +1,7 @@
+{
+  "embeddings": 48,
+  "pearson_snr_odg": 0.4912624007347409,
+  "self_odg_min": 0.194,
+  "self_odg_max": 0.213,
+  "note": "Descriptive association only; nested excerpts and fixed k cannot identify causal effects of duration or strength. No new PEAQ run."
+}

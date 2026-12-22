@@ -1,0 +1,6 @@
+{
+  "status": "rejected_before_peaq",
+  "reason": "Local Gamma and short-block decoding degraded strong-noise BER and caused clean compensated errors. Not promoted.",
+  "clean_compensated_errors": 3,
+  "peaq_run": false
+}
