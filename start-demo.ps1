@@ -8,7 +8,8 @@ $previous = $env:PYTHONPATH
 $cache = $env:NUMBA_CACHE_DIR
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    if (-not $Frontend) {
+    $dist = Join-Path $PSScriptRoot 'site'
+    if (-not $Frontend -and -not (Test-Path -LiteralPath (Join-Path $dist 'methods/qim_desync.json'))) {
         $candidates = @(
             (Join-Path $PSScriptRoot '../algorithm_research_frontend'),
             (Join-Path $PSScriptRoot '../../algorithm_reasearch/algorithm_research_frontend')
@@ -29,7 +30,7 @@ try {
         $env:PYTHONPATH = (Resolve-Path -LiteralPath $deps).Path + ';' + $previous
         $env:NUMBA_CACHE_DIR = Join-Path $PSScriptRoot '../../.numba-cache'
     }
-    $dist = Join-Path $Frontend 'dist'
+    if ($Frontend) { $dist = Join-Path $Frontend 'dist' }
     if (-not (Test-Path -LiteralPath (Join-Path $dist 'methods/qim_desync.json'))) {
         throw 'Build the course frontend first (npm install, npm run build).'
     }
