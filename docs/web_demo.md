@@ -1,6 +1,6 @@
-# 本机演示与华为云部署准备
+# 音频水印演示与接口
 
-本机已在 Windows、Python 3.12、Node 24 上完成浏览器验证。当前版本尚未在华为云验证。使用压缩包时请按[试部署步骤](cloud.md)操作，下面另列双仓库源码构建方法。
+本机已在 Windows、Python 3.12、Node 24 上完成浏览器验证。华为云前端测试了正常提取、白噪声和单段裁剪。以下样例数据来自本地 0.2.1 版。直接运行见[仓库首页](../README.md)，部署包的使用方法见[部署说明](cloud.md)。
 
 ## 演示顺序
 
@@ -34,7 +34,7 @@
 POST /process 使用 multipart/form-data。method_id 固定为 qim_desync，audio 为单个 WAV、FLAC 或 MP3，parameters 为 JSON 字符串。示例：
 
 ```powershell
-curl.exe -F "method_id=qim_desync" -F "audio=@data/shared_kaleidoscope_10s.wav" -F "parameters={}" http://127.0.0.1:8765/process
+curl.exe -F "method_id=qim_desync" -F "audio=@site/samples/qim_desync/input.wav" -F "parameters={}" http://127.0.0.1:8765/process
 ```
 
 支持 0.5–200 秒，8–96 kHz，单或双声道，最大 25 MiB，解码后转单声道 44.1 kHz。自定义长度上限为 8000 位且每帧至少 128 个样本，过短的音频会被拒绝。输出为 PCM16。超出幅度范围时整体衰减，报告记录 output_gain，处理后的音频另记 attack_gain。验证重新读取输出字节。
@@ -45,7 +45,7 @@ curl.exe -F "method_id=qim_desync" -F "audio=@data/shared_kaleidoscope_10s.wav" 
 
 ## 华为云 CPU 主机运行方案
 
-在受控的 Linux 主机准备 Docker BuildKit 和两个项目，先按前端 README 构建 dist。以下命令在后端目录执行，前端位于同级目录。镜像仅复制服务所需代码、依赖与构建产物。音乐、实验结果和密钥不进入镜像。
+在受控的 Linux 主机准备 Docker BuildKit 和两个项目，先按前端 README 的源码构建步骤生成 dist。以下命令在后端目录执行，前端位于同级目录。镜像仅复制服务所需代码、依赖与构建产物。音乐、实验结果和密钥不进入镜像。
 
 ```bash
 docker buildx build --load --build-context frontend=../algorithm_research_frontend/dist -t qim-demo:local .
@@ -55,4 +55,4 @@ curl -fsS http://127.0.0.1:8765/health
 
 私有演示可通过 SSH 本地端口转发到主机 127.0.0.1:8765。若本机同端口有服务，请先停止它。公开演示应使用已配置访问控制、限流与 TLS 的反向代理，转发整个站点到 127.0.0.1:8765。创建容器时在镜像名后追加 `--public-url https://实际域名`，站点必须位于域名根路径。代理允许 26 MiB 请求体并预留足够的处理时间。仅暴露代理，不直接开放 8765。服务会向内置前端提供对应域名的接口地址。切勿使用多进程轮询分配请求，否则内存结果可能无法下载。
 
-上线后用同一域名检查健康接口、样例嵌入、重新提取、音频播放与文件下载。当前开发机没有 Docker 命令，镜像构建与云端实测尚未完成。
+上线后用同一域名检查健康接口、样例嵌入、重新提取、音频播放与文件下载。
